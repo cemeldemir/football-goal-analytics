@@ -112,12 +112,17 @@ def metrics(data, mid):
     if len(periods) != 1:
         return [0]*4
     items = [i for g in periods[0]["groups"] for i in g["items"]]
+    keys = {i["key"] for i in items if re.fullmatch(
+        r"(?i)[a-z_]*(?:shot|goal|xg|target)[a-z_]*", i["key"])}
+    print("FIELDS", *sorted(keys))
+    print("SCHEMA", len(items), sum(numeric(i.get("home")) for i in items))
     counts = [1]
     for index, labels in enumerate((("expectedgoals", "expectedgoalsxg", "xg"),
                                     ("totalshots", "shots", "shotstotal"),
                                     ("shotsontarget", "shotsongoal"))):
         found = [i for i in items if any(re.sub("[^a-z]", "", i[k].lower()) in labels
                                         for k in ("key", "title"))]
+        print("SCHEMA", index, len(found), sum(numeric(i.get("home")) for i in found))
         counts.append(int(len(found) == 1 and all(
             numeric(found[0].get(side), index > 0) for side in ("home", "away"))))
     return counts
@@ -150,11 +155,11 @@ def discover(get):
     if len({r["id"] for r in mapped if r}) != sum(map(bool, mapped)):
         raise Stop
     print("MAPPED", sum(map(bool, mapped)), len(TARGETS), len(rows), flush=True)
-    for index, league in enumerate(mapped, 1):
+    for index, league in enumerate(mapped[:1], 1):
         if not league:
             print("UNRESOLVED", index)
             continue
-        for offset in range(3):
+        for offset in range(1):
             start = 2026 - offset
             season = str(start) if index == 16 else f"{start}/{start+1}"
             result = probe(get, league, season)
