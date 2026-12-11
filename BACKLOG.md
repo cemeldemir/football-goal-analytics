@@ -14,3 +14,10 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 | FGA-004.8 Quality | Partial | Expand sample, investigate 10 excluded rows and as-of history |
 | FGA-004.9 Matrix | Ready for review | Check denominators independently |
 | FGA-004.10 Source | Decision pending | Conditional research use only, no model approval |
+
+## FGA-005 · Dashboard UAT · In review
+
+Separate UAT branch based on FGA-004. Game Center, League Explorer,
+Data Health and Model Lab implemented. Browser checks passed.
+Owner sign-in, user acceptance, and hosting remediation remain open.
+See [UAT evidence](docs/UAT.md). No release approval.
