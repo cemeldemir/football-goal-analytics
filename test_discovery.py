@@ -30,11 +30,11 @@ class Tests(unittest.TestCase):
     def test_sample(self):
         rows = [dict(id="a", status="finished", score_home=0, score_away=0),
                 dict(id="b", status="live")]
-        item = dict(key="xG", title="Expected goals", home="0", away="0.2")
+        item = dict(key="expected_goals", title="Expected goals", home="0", away="0.2")
         def get(path):
             if path.startswith("leagues"):
                 return dict(data=dict(league=dict(id="l", season="2025"), matches=rows))
             return dict(data=dict(match_id="a", periods=[dict(period="ALL", groups=[dict(items=[item])])]))
-        self.assertEqual(d.probe(get, dict(id="l"), "2025"), [2,1,1,1,1,1,1,1,1,0,0])
+        self.assertEqual(d.probe(get, dict(id="l"), "2025"), [2,1,1,1,1,1,1,1,1,0,0,0,0])
         item["away"] = None
-        self.assertEqual(d.probe(get, dict(id="l"), "2025")[-3], 0)
+        self.assertEqual(d.probe(get, dict(id="l"), "2025")[-5], 0)

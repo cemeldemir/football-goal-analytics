@@ -53,6 +53,7 @@ class Client:
                     return None
                 raise Stop
             if response.status == 404:
+                print("HTTP", 404)
                 return None
             return payload
         finally:
@@ -110,21 +111,18 @@ def metrics(data, mid):
     periods = [p for p in data["periods"] if p["period"].lower() in
                ("all", "full", "fulltime", "full_time", "match", "full match")]
     if len(periods) != 1:
-        return [0]*4
+        return [0]*6
     items = [i for g in periods[0]["groups"] for i in g["items"]]
-    keys = {i["key"] for i in items if re.fullmatch(
-        r"(?i)[a-z_]*(?:shot|goal|xg|target)[a-z_]*", i["key"])}
-    print("FIELDS", *sorted(keys))
-    print("SCHEMA", len(items), sum(numeric(i.get("home")) for i in items))
     counts = [1]
-    for index, labels in enumerate((("expectedgoals", "expectedgoalsxg", "xg"),
-                                    ("totalshots", "shots", "shotstotal"),
-                                    ("shotsontarget", "shotsongoal"))):
-        found = [i for i in items if any(re.sub("[^a-z]", "", i[k].lower()) in labels
-                                        for k in ("key", "title"))]
-        print("SCHEMA", index, len(found), sum(numeric(i.get("home")) for i in found))
-        counts.append(int(len(found) == 1 and all(
-            numeric(found[0].get(side), index > 0) for side in ("home", "away"))))
+    conflicts = 0
+    for index, key in enumerate(("expected_goals", "total_shots", "ShotsOnTarget", "expected_goals_against")):
+        found = [i for i in items if i["key"] == key]
+        pairs = [(i.get("home"), i.get("away")) for i in found]
+        valid = [tuple(map(float, pair)) for pair in pairs
+                 if all(numeric(v, index in (1, 2)) for v in pair)]
+        conflicts += int(len(set(valid)) > 1)
+        counts.append(int(len(set(valid)) == 1 and len(valid) == len(found)))
+    counts.append(conflicts)
     return counts
 
 
@@ -140,7 +138,7 @@ def probe(get, league, season):
                     key=lambda r: r["id"])[:2]
     scores = sum(all(type(r.get(k)) is int and r[k] >= 0 for k in ("score_home", "score_away"))
                  for r in sample)
-    totals = [0]*5
+    totals = [0]*7
     for row in sample:
         mid = row["id"]
         obj = get(f"matches/{mid}/stats")
@@ -155,11 +153,11 @@ def discover(get):
     if len({r["id"] for r in mapped if r}) != sum(map(bool, mapped)):
         raise Stop
     print("MAPPED", sum(map(bool, mapped)), len(TARGETS), len(rows), flush=True)
-    for index, league in enumerate(mapped[:1], 1):
+    for index, league in enumerate(mapped, 1):
         if not league:
             print("UNRESOLVED", index)
             continue
-        for offset in range(1):
+        for offset in range(3):
             start = 2026 - offset
             season = str(start) if index == 16 else f"{start}/{start+1}"
             result = probe(get, league, season)
