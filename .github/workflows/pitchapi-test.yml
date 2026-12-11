@@ -1,0 +1,37 @@
+name: PitchAPI connection test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/pitchapi-test.yml'
+permissions:
+  contents: read
+jobs:
+  connection:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify authentication and league catalogue
+        env:
+          PITCH_API_KEY: ${{ secrets.PITCH_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, json, urllib.request, urllib.error
+          key = os.environ.get('PITCH_API_KEY')
+          if not key:
+              raise SystemExit('PITCH_API_KEY missing or empty')
+          request = urllib.request.Request('https://api.pitchapi.dev/v1/leagues', headers={'X-API-KEY': key, 'Accept': 'application/json'})
+          try:
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  status = response.status
+                  data = json.load(response)
+          except urllib.error.HTTPError as exc:
+              raise SystemExit(f'PitchAPI HTTP {exc.code}')
+          except Exception:
+              raise SystemExit('PitchAPI connection or JSON parsing failed')
+          if status != 200 or not isinstance(data, (dict, list)) or not data:
+              raise SystemExit('Unexpected API response')
+          if isinstance(data, dict) and (data.get('success') is False or data.get('error')):
+              raise SystemExit('API returned an error envelope')
+          print('PitchAPI authenticated: HTTP 200; JSON response received')
+          PY
