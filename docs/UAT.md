@@ -2,8 +2,23 @@
 
 **Acceptance pending.** Dashboard revision 265379b. No forecast, wagering,
 database or live refresh. English UI. Only aggregated counts appear.
-For owner review, open the authenticated Cloud link in the task while
-the environment is active. The local README command reproduces it offline.
+[Owner-only review copy](https://fga-005-uat-459de75.tunedwarbler64.chatgpt.site/)
+requires the owner's ChatGPT account. The static Site is independent of
+the temporary Cloud preview. Opening the link grants no access.
+
+## Private publication · 11 December 2026
+
+Sites reported success at 22:19 UTC. All four deployed assets matched
+`uat/` at GitHub commit `459de7581da4643fd4611bdf8c8abfceaf7887c0` byte
+for byte. The hosting manifest sits outside the static directory. No API
+requests or production release are required for this copy.
+
+Access checks before and after publication showed one owner and no other
+users, groups, editors or external visitors. Anonymous requests for both
+the root and counts.js returned HTTP 401. Chrome showed the ChatGPT
+sign-in page. The managed preview relay timed out. The desktop and mobile
+control checks below apply to identical static files on the local service.
+Authenticated hosted rendering and owner acceptance remain open.
 
 ## Evidence
 
