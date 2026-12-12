@@ -83,3 +83,14 @@ aside .stat+h2{margin-top:24px}
 .modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #16372820}
 .hero h2{font-size:clamp(23px,3vw,35px);margin:12px 0 6px}
 @media(max-width:650px){.modes{display:flex}.modes button{flex:1}.future{display:grid;grid-template-columns:repeat(4,1fr)}}
+#upcoming .fixture{padding:16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(105deg,#f7faf8,#fff)}
+#upcoming .teams{margin:18px 0}
+#upcoming .teams span:nth-child(2){font-size:12px;color:#536b61;border-radius:50%;padding:7px;background:#e7f2ea}
+.forecast,.reviewed{color:#496058;font-size:13px;line-height:1.55}
+.reviewed{font-weight:700;color:#136345}
+details{border-top:1px solid var(--line);margin-top:12px}
+summary{cursor:pointer;font-weight:700;color:#135742;padding:13px 0 0;font-size:14px}
+details h3{font-size:15px;overflow-wrap:anywhere;margin:16px 0 6px}
+.formline{display:grid;grid-template-columns:58px 1fr;gap:6px;font-size:13px;line-height:1.55;padding:5px 0}
+details p{font-size:13px}
+summary:focus-visible{outline:3px solid #188759;outline-offset:3px}

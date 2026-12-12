@@ -24,3 +24,25 @@ run_sql < tests/week.sql
 
 run_sql < supabase/migrations/*_cells.sql
 run_sql < tests/cells.sql
+
+run_sql < supabase/migrations/*_identity.sql
+run_sql < tests/identity.sql
+
+run_sql < supabase/migrations/*_gate.sql
+run_sql < tests/identity.sql
+
+run_sql < supabase/migrations/*_sample.sql
+run_sql < tests/sample.sql
+run_sql < supabase/migrations/*_lookup.sql
+run_sql <<'SQL'
+do $$begin
+ if has_table_privilege('anon','fga_core.lookup_scope','select') or has_table_privilege('fga_sample','fga_core.lookup_scope','insert')
+ or not has_table_privilege('fga_sample','fga_core.lookup_scope','select') then raise exception 'lookup scope';end if;
+end$$;
+SQL
+
+run_sql < supabase/migrations/*_strata.sql
+run_sql < tests/strata.sql
+
+run_sql < supabase/migrations/*_panel.sql
+run_sql < tests/panel.sql

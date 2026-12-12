@@ -38,7 +38,14 @@ endpoint is closed. No schedules or live read API. The owner-only UAT
 uses a private snapshot. The public review directory deliberately has
 no match records. Never save the private build to this repository.
 
-Private UAT v5 includes the 12–19 December UTC calendar snapshot and
-the original 191 scores. The wider history stays in the private database.
-See [Sprint 1](docs/Sprint1.md#verified-calendar-and-history) and
-[BTTS feasibility](docs/Odds.md#free-probe).
+Private v6 groups 226 calendar observations into 224 fixtures and shows
+venue form. [Current evidence](docs/Sprint1Checkpoint.md#private-v6-and-sample-reconciliation)
+supersedes earlier status reports. No predictions or odds are published.
+
+[Expanded 40-cell sample and Norway audit](docs/Sprint1Checkpoint.md#stratified-reconciliation--12-december-2026)
+and [conditional odds portfolio](docs/Odds.md#fga-015--conditional-portfolio-12-december)
+record the latest review. Bulk intake remains off.
+
+[100-match panel and private UAT v7](docs/Sprint1Checkpoint.md#panel-of-100--12-december-2026)
+supersede prior sample counts. See the [free-source study](docs/Odds.md#free-only-decision--fga-015)
+and [Sprint 2 feature gates](docs/Sprint2.md). No active provider job.

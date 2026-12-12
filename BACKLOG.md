@@ -32,9 +32,23 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 | FGA-009 · Identity and writer | Complete | Pinned GitHub identity, authenticated import, endpoint closed |
 | FGA-010 · Initial UTC week | Complete | 191 unique finished matches. One committed receipt |
 | FGA-011 · UAT-001.1 | Complete | Owner verified v3, including 19 on Dec 11 and 61 on Dec 6 |
-| FGA-012 · History | Partial | 30/40 cells, 6,520 unique finals. Ten prior-season cells deferred |
-| FGA-013 · Calendar | Snapshot published | 226 upcoming, eight UTC receipts, private v5. Hosted owner review pending |
-| FGA-014 · Statistics | Deferred | No detail calls. Separate sample budget needed |
-| FGA-015 · BTTS | Blocked | Free confirmed, 20 mappings, bet 8. Daily quota check stopped fixture discovery |
+| FGA-012 · History | Coverage review | 40/40 cells, 9,188 finals, missing matches documented |
+| FGA-013 · Identity | Private v6 | 226 observations, 224 matchups, 191 score rows preserved |
+| FGA-014 · Stats | Stratified batch validated | 146 finals, 292 sides. Expansion pending |
+| FGA-015 · Quotes | Free only | Dino offline tests pass. Separate key and scoped study pending |
 
-Next investigate the API-Football daily headers before any new probe. See [Sprint 1](docs/Sprint1.md#verified-calendar-and-history).
+## Sprint 2 · Feature preparation
+
+[FGA-016 eligibility, FGA-017 score windows, FGA-018 xG windows and FGA-019 evaluation](docs/Sprint2.md). Offline masks tested. No model runs.
+
+## Sprint 6 · Owner review and validation
+
+- FGA-UI-001 · Game Center v6 published. UTC date filters, TSİ kickoff, league filters, source freshness and reviewed duplicate notices. Logos await rights.
+- FGA-UI-002 · Venue form delivered with exact last-five and last-ten denominators, goals and BTTS. xG awaits adequate historical coverage.
+- FGA-UI-003 · BTTS Board planned. Compare Poisson, Dixon-Coles, xG, logistic regression and gradient boosting on identical walk-forward folds. Show sample size, calibration, Brier score, disagreement and missing features. Keep bookmaker Yes/No and margin-adjusted market probability separate.
+
+## Sprint 7 · Decision support
+
+- FGA-DSS-001 · At most five daily KG VAR selections after independent calibration and reliability checks. Allow zero selections. Enforce feature capture before prediction, retain disagreement warnings and distinguish probability from value.
+
+[Current evidence and next work](docs/Sprint1Checkpoint.md#private-v6-and-sample-reconciliation)

@@ -14,7 +14,7 @@ class Probe(unittest.TestCase):
         self.assertFalse(af.paired(book('Yes','No'),9))
 
     def test_stop(self):
-        for code,errors,balance in [(200,{},'97'),(200,{},None),(200,{},'24'),
+        for code,errors,balance in [(200,{},'99'),(200,{},None),(200,{},'24'),
                                     (403,{},'96'),(429,{},'96'),(200,{'plan':'season'},'96')]:
             with patch.object(af,'HTTPSConnection') as conn, patch('builtins.print'), \
                  patch.dict('os.environ',FGA_API_FOOTBALL_KEY='unit-test'), \

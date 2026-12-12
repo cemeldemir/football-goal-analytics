@@ -19,7 +19,7 @@ function timeInTurkey(iso) {
 }
 function renderSchedule(rows){
   const root=app.querySelector('#upcoming')
-  for(const [iso,i,home,away] of rows){
+  for(const [iso,i,home,away,raw,form] of rows){
     const item=document.createElement('div')
     item.className='fixture'
     const label=document.createElement('small')
@@ -32,6 +32,40 @@ function renderSchedule(rows){
       teams.append(team)
     }
     item.append(label,teams)
+    const detail=document.createElement('details')
+    const summary=document.createElement('summary')
+    summary.textContent='Venue form · Last 5 / 10'
+    detail.append(summary)
+    for(const [side,name] of [[0,home],[1,away]]){
+      const title=document.createElement('h3')
+      title.textContent=name+(side?' · Away':' · Home')
+      detail.append(title)
+      for(const [j,limit] of [5,10].entries()){
+        const [n,gf,ga,kg]=form[2*side+j]
+        const line=document.createElement('div')
+        line.className='formline'
+        const range=document.createElement('b')
+        range.textContent='Last '+limit
+        const stats=document.createElement('div')
+        stats.textContent=n ? 'BTTS '+kg+'/'+n+' ('+Math.round(100*kg/n)+'%) · Goals '+gf+' for / '+ga+' against' : 'No recorded matches'
+        line.append(range,stats)
+        detail.append(line)
+      }
+    }
+    const note=document.createElement('p')
+    note.textContent='Recorded league finals only · venue split across seasons. Gaps may affect samples. Historical rates are descriptive. xG unavailable.'
+    detail.append(note)
+    const meta=document.createElement('div')
+    meta.className='forecast'
+    meta.textContent='Forecast pending · KG VAR / YOK prices unavailable'
+    if(raw>1){
+      const flag=document.createElement('div')
+      flag.className='reviewed'
+      flag.textContent='Identity reviewed · '+raw+' source rows, one fixture'
+      item.append(flag)
+    }
+    item.append(meta,detail)
+
     root.append(item)
   }
 }
@@ -53,8 +87,8 @@ function game(){
       <div class="datebar future">${Array.from({length:8},(_,n)=>`<button data-future="${n}" aria-pressed="${offset===n}" class="${offset===n?'active':''}" aria-label="${n+12} December"><small>${date(-1-n,{weekday:'short'})}</small>${n+12}</button>`).join('')}</div>
       <div class="layout"><section class="panel" id="upcoming"><h2>Fixtures</h2>
       <p>${!feed?'No verified receipt for this date. The number of matches is unknown.':rows.length?'Home on the left · Away on the right':'No upcoming fixtures returned for this selection.'}</p></section>
-      <aside class="panel"><h2>Kickoff times</h2><p>Choose a UTC date. Kickoffs use Türkiye time (TSİ, UTC+3). Late matches can start the next day in Türkiye.</p>
-      <p>BTTS odds have not been verified.</p><button id="health">View data health →</button></aside></div>`
+      <aside class="panel"><h2>Daily shortlist</h2><p>No selections. Ranking needs calibrated forecasts and data quality checks.</p><h2>Kickoff times</h2><p>Choose a UTC date. Kickoffs use Türkiye time (TSİ, UTC+3). Late matches can start the next day in Türkiye.</p>
+      <p>No verified prices for these fixtures.</p><button id="health">View data health →</button></aside></div>`
     renderSchedule(rows)
   } else {
   const active = pool.filter(l=>l.days[day]>0).sort((a,b)=>b.days[day]-a.days[day])
@@ -120,18 +154,24 @@ function health(){
   app.innerHTML=heading('Data Health','PitchAPI · Football DB snapshot · '+asOf)+
     `<section class="panel health"><h2>5–11 December · UTC</h2>
     <b>${snapshot.length} finished</b> · ${snapshot.filter(r=>r[4]&&r[5]).length} KG VAR · ${snapshot.filter(r=>!r[4]||!r[5]).length} KG YOK
-    <p>Results snapshot only. ${Object.keys(scheduleDays).length===8 ? Object.values(scheduleDays).reduce((n,f)=>n+f.rows.length,0)+' upcoming fixtures · 12–19 Dec UTC · separate snapshot, no scores.' : 'Upcoming coverage unverified.'} The earlier discovery sample below measures field availability separately. No xG was imported.</p></section>`+
-    `<div class="layout"><section class="panel"><h2>Discovery · 80 sampled matches</h2>
-    ${['Final score','Expected goals (xG)','Shots','Shots on target'].map(s=>meter(s,80)).join('')}${meter('Direct xGA key',0)}
-    <p>Opposing xG is a candidate for derived xGA. Historical pregame timestamps remain unverified. BTTS prices are outside the provider contract.</p></section>
-    <aside class="panel"><h2>Season access</h2>
-    ${[['Leagues mapped','20 / 20'],['Accessible','40 / 60'],['Plan blocked','20 / 60'],['Finished','9,187 / 9,197']].map(([k,v])=>`<div class="stat">${k}<strong>${v}</strong></div>`).join('')}
-    <p>Two finished matches per accessible league-season, sorted by identifier. Sample completeness cannot establish full coverage.</p>
-    <p><a href="https://github.com/cemeldemir/football-goal-analytics/blob/28f5b76/docs/Data%20Availability%20Matrix.md">Review the full matrix ↗</a></p></aside></div>`
+    <p>Results snapshot only. ${Object.keys(scheduleDays).length===8 ? Object.values(scheduleDays).reduce((n,f)=>n+f.rows.length,0)+' matchups from 226 provider rows · 12–19 Dec UTC. Two reviewed duplicates grouped. Calendar captured 12 Dec, 10:16 UTC.' : 'Upcoming coverage unverified.'} This is a snapshot, not a live feed.</p></section>`+
+    `<div class="layout"><section class="panel"><h2>Post-match statistics</h2>
+    <p>12 Dec 2026 · 12:37 UTC · 40 league-seasons</p>
+    <div class="stat">Finals sampled<strong>146 / 9,188</strong></div>
+    <p>6 pilot + 40 stratified + 100 new · 292 team records. Each metric counts matches with both sides available.</p>
+    ${[['Expected goals',145],['Shots',146],['Shots on target',146],['Derived xGA',145],['Direct xGA',0]].map(([name,n])=>
+      `<div class="stat">${name}<strong>${n} / 146</strong></div>`).join('')}
+    <p>Derived xGA uses the opponent’s xG. One missing pair stays unknown. These observations were captured after the matches and are excluded from pregame forecasts.</p></section>
+    <aside class="panel"><h2>Coverage checks</h2>
+    <div class="stat">Leagues<strong>20</strong></div>
+    <div class="stat">Latest batch<strong>100 / 100</strong></div>
+    <p>All 100 had paired xG, shots and shots on target. This sample cannot establish full historical coverage.</p>
+    <h2>Norway · 2026</h2><p>192 stored finals against 232 official results through 6 Dec. Forty missing fixtures and two kickoff discrepancies are under review.</p>
+    <h2>Prematch data</h2><p>No verified odds feed or calibrated model. Form cards use recorded results only.</p></aside></div>`
 }
 function lab(){
-  app.innerHTML=heading('Model Lab','Research plan · No models trained or predictions available')+
-    '<div class="grid">'+[['Poisson','Baseline goal rates'],['Dixon-Coles','Low-score dependence'],['xG','Prior-match chance quality'],['Logistic Regression','Both teams scoring'],['Gradient Boosting','Nonlinear interactions']].map(([n,d])=>`<article><div><h2>${n}</h2><p>${d}</p><span class="tag">Planned</span></div></article>`).join('')+'</div><div class="row"><p>Next gate · Validate pregame feature availability and chronological evaluation before training.</p></div>'
+  app.innerHTML=heading('Model Lab · BTTS Board','Research plan · No models trained or predictions available')+
+    '<div class="grid">'+[['Poisson','Baseline goal rates'],['Dixon-Coles','Low-score dependence'],['xG','Prior-match chance quality'],['Logistic Regression','Both teams scoring'],['Gradient Boosting','Nonlinear interactions']].map(([n,d])=>`<article><div><h2>${n}</h2><p>${d}</p><span class="tag">Planned</span></div></article>`).join('')+'</div><div class="row"><p>Confidence, disagreement and market probability unavailable. Next gate · Validate pregame feature availability and chronological evaluation before training.</p></div>'
 }
 function show(i){
   tabs.forEach((t,j)=>t.setAttribute('aria-current',String(i===j)))
