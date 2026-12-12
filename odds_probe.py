@@ -34,7 +34,7 @@ def conservative_balance(previous, reported):
 def get(path, **args):
     global calls,left,stage
     stage=path
-    require(calls<18 and (left is None or left>25),'budget')
+    require(calls<13 and (left is None or left>25),'budget')
     if calls:
         time.sleep(9)
     require(datetime.now(timezone.utc).date().isoformat()=='2026-12-12','date')
@@ -71,6 +71,7 @@ def get(path, **args):
         require(25<=left<=95,'budget')
         print('AF active Free 100 remaining',left)
         require((limit,balance) in [(None,None),('100',str(left))],'status quota')
+        left=min(left,91)-1
     else:
         checks={'limit':limit=='100','balance-format':bool(balance and balance.isascii() and balance.isdigit())}
         if checks['balance-format']:
@@ -95,26 +96,23 @@ def paired(book,market):
 
 def run():
     get('status')
-    # Confirmed on the same day in run 48962041086.
-    ids={v:i for i,v in enumerate([39,40,78,79,140,141,61,62,135,136,88,144,94,203,119,103,218,207,106,345])}
     market=8
-    days=['2026-12-12','2026-12-13']
-    fixtures={}
-    for day in days:
-        rows,n=get('fixtures',date=day)
-        require(n<=1,'paging')
-        matches={r['fixture']['id']:(r['league']['id'],r['fixture']['timestamp'])
-                 for r in rows if r['league']['id'] in ids and r['league']['season']==2026
-                 and r['fixture']['status']['short']=='NS' and r['fixture']['timestamp']>time.time()}
-        require(all(r['league']['season']==2026 for r in rows if r['league']['id'] in ids),'mapping')
-        fixtures[day]=matches
-        print('AF upcoming',day,len(matches),len({v[0] for v in matches.values()}))
-    for day in days:
+    for lid,day in [(39,'2026-12-13'),(78,'2026-12-13'),(135,'2026-12-13'),(140,'2026-12-13')]:
+        query=dict(league=lid,season=2026,date=day)
+        rows,n=get('fixtures',**query)
+        require(n<=1 and all(r['league']['id']==lid and r['league']['season']==2026 for r in rows),'mapping')
+        matches={r['fixture']['id']:(lid,r['fixture']['timestamp']) for r in rows
+                 if r['fixture']['status']['short']=='NS' and r['fixture']['timestamp']>time.time()
+                 and datetime.fromtimestamp(r['fixture']['timestamp'],timezone.utc).date().isoformat()==day}
+        fixtures={day:matches}
+        print('AF upcoming league date denominator',lid,day,len(matches))
+        if not matches:
+            continue
         seen=set()
         pairs=set()
         valid=set()
-        for page in range(1,9):
-            rows,n=get('odds',date=day,bet=market,page=page)
+        for page in range(1,3):
+            rows,n=get('odds',**query,bet=market,page=page)
             for r in rows:
                 f=r['fixture']
                 k=f['id']
@@ -131,10 +129,6 @@ def run():
                   len(seen),len(pairs),len(valid),len({fixtures[day][k][0] for k in valid}))
             if page>=n:
                 break
-    get('fixtures',league=next(iter(ids)),season=2026,next=1)
-    print('AF explicit season request accepted')
-
-
 if __name__=='__main__':
     try:
         run()
