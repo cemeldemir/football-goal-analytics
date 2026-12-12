@@ -1,7 +1,7 @@
 name: FGA-010 owner-approved initial week
 on:
   push:
-    branches: [sprint1/initial-week]
+    branches: [sprint1/initial-week-v2]
 permissions: {}
 jobs:
   import:

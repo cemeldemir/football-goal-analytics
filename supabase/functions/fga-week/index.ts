@@ -20,8 +20,8 @@ Deno.serve(async req=>{
     const p=await authenticate(jwtVerify,keys,auth.slice(7),digest,revision)
     failure=422
     const body=new TextDecoder('utf-8',{fatal:true}).decode(bytes)
-    if(body==='{}') return reply(204)
-    validate(JSON.parse(body))
+    const probe=body==='{}'
+    if (!probe) validate(JSON.parse(body))
     failure=503
     assert(Deno.env.get('SUPABASE_URL')===new URL(endpoint).origin)
     const sql=postgres(Deno.env.get('SUPABASE_DB_URL')!,{
@@ -31,13 +31,19 @@ Deno.serve(async req=>{
       await sql.begin(async tx=>{
         await tx`set local role fga_import`
         await tx`set local statement_timeout='12s'`
-        const [r]=await tx`select fga_core.insert_week(${p.jti},${p.run_id},${revision},${digest},${body}::jsonb) as n`
+        if(probe){
+          const [check]=await tx`select current_user as writer, jsonb_typeof(${body}::text::jsonb) as kind,
+             has_function_privilege(current_user,'fga_core.insert_week(text,text,text,text,jsonb)','EXECUTE') as allowed`
+          assert(check.writer==='fga_import' && check.kind==='object' && check.allowed)
+          return
+        }
+        const [r]=await tx`select fga_core.insert_week(${p.jti},${p.run_id},${revision},${digest},${body}::text::jsonb) as n`
         assert(r.n===191)
       })
     } catch(e) {
       if((e as {code?:string}).code==='23505') return reply(409)
       throw e
     } finally { await sql.end({timeout:1}) }
-    return reply(201)
+    return reply(probe?204:201)
   } catch { return reply(failure) }
 })

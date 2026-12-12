@@ -72,7 +72,7 @@ if __name__=='__main__':
     try:
         if (os.environ['GITHUB_REPOSITORY'],os.environ['GITHUB_REF'],os.environ['GITHUB_EVENT_NAME'],
             os.environ['GITHUB_ACTOR'],os.environ['GITHUB_RUN_ATTEMPT']) != (
-            'cemeldemir/football-goal-analytics','refs/heads/sprint1/initial-week','push','cemeldemir','1'):
+            'cemeldemir/football-goal-analytics','refs/heads/sprint1/initial-week-v2','push','cemeldemir','1'):
             raise ValueError
         if sys.argv[1:] == ['--preflight']:
             send({},204)

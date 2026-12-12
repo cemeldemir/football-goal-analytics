@@ -2,7 +2,7 @@ import { targets } from './targets.js'
 export const issuer = 'https://token.actions.githubusercontent.com'
 export const endpoint = 'https://heehctawxzhagzsuysyn.supabase.co/functions/v1/fga-week'
 export const repo = 'cemeldemir/football-goal-analytics'
-export const ref = 'refs/heads/sprint1/initial-week'
+export const ref = 'refs/heads/sprint1/initial-week-v2'
 export const workflow = repo + '/.github/workflows/week.yml@' + ref
 export function assert(ok) { if (!ok) throw Error('denied') }
 
