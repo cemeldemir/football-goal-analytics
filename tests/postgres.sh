@@ -43,3 +43,6 @@ SQL
 
 run_sql < supabase/migrations/*_strata.sql
 run_sql < tests/strata.sql
+
+run_sql < supabase/migrations/*_panel.sql
+run_sql < tests/panel.sql
