@@ -71,7 +71,17 @@ only process allowed to use the provider secret.
 The GitHub integration denied access to the repository secret-encryption
 public key (403). No authorized private delivery credential was available.
 The Site retains its original aggregate snapshot, with a results panel
-and explicit empty state. Zero individual rows delivered. Re-fetch after
-FGA-007 and approval of a private backend. Supply only UTC day, mapped
+and explicit empty state. Zero individual rows delivered. Re-fetch only after
+approval of a private backend and ingestion. Supply only UTC day, mapped
 league index, home and away names and scores to renderResults. Keep IDs
 and ingestion provenance server-side. No live refresh or release approval.
+
+### Follow-up · 12 December 2026
+
+Version 2 of the same owner-only Site published successfully from
+the static files at d942b5d. Owner count remained one with no groups,
+editors or external visitors. The anonymous URL returned 401.
+The local empty-state and control suite passed at 390 and 1440 pixels.
+No signed-in hosted score display was tested. FGA-007 is now verified and
+[FGA-008](https://github.com/cemeldemir/football-goal-analytics/pull/3)
+created empty private schemas. Neither task grants ingestion or UI access.

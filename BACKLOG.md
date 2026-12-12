@@ -26,11 +26,11 @@ See [UAT evidence](docs/UAT.md). No release approval.
 
 [Draft PR #2](https://github.com/cemeldemir/football-goal-analytics/pull/2)
 retains the historical UAT references. Runner validation passed. Private
-transfer awaits FGA-007 and a separately authorized read path.
+transfer awaits separately authorized ingestion and an owner-only read path.
 
 ### Original roadmap
 
 - FGA-005 · API cost analysis pending
 - FGA-006 · GitHub setup evidenced by branches, CI and draft PRs
-- FGA-007 · Independent Supabase project pending organization and owner provisioning
-- FGA-008 · Architecture and schema draft, no remote apply
+- FGA-007 · Independent football Supabase project verified
+- FGA-008 · Private schema applied and audited, see [draft PR #3](https://github.com/cemeldemir/football-goal-analytics/pull/3)
