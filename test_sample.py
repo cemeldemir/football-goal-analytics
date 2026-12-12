@@ -19,3 +19,11 @@ class Sample(unittest.TestCase):
         d['periods'][0]['period']='half'
         with self.assertRaises(ValueError):
             normalized(d,'test')
+
+    def test_repeated_full_groups(self):
+        item=dict(key='expected_goals',home='0',away='1.1')
+        d=dict(match_id='t',periods=[dict(period='ALL',groups=[dict(items=[item]),dict(items=[dict(item)])])])
+        self.assertEqual(normalized(d,'t'),[0,1.1,None,None,None,None])
+        item['away']='2.2'
+        with self.assertRaises(ValueError):
+            normalized(d,'t')

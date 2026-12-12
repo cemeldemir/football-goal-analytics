@@ -52,15 +52,22 @@ def normalized(data, mid):
         if not found:
             values += [None,None]
             continue
-        item, = found
-        for side in ['home','away']:
-            v=item.get(side)
-            if v is None:
-                values.append(None)
-            elif numeric(v,key!='expected_goals') and float(v)<=200:
-                values.append(float(v) if key=='expected_goals' else int(v))
-            else:
-                raise ValueError
+        # Keys may repeat across full-match groups. Require numeric agreement.
+        pairs=set()
+        for item in found:
+            pair=[]
+            for side in ['home','away']:
+                v=item.get(side)
+                if v is None:
+                    pair.append(None)
+                elif numeric(v,key!='expected_goals') and float(v)<=200:
+                    pair.append(float(v) if key=='expected_goals' else int(v))
+                else:
+                    raise ValueError
+            pairs.add(tuple(pair))
+        if len(pairs)!=1:
+            raise ValueError
+        values.extend(pairs.pop())
         if (values[-2] is None)!=(values[-1] is None):
             raise ValueError
     if values[0] is None and values[2] is None:
@@ -77,12 +84,6 @@ def study(b):
     gaps=scope['gaps']
     if len(ids)!=6 or len(set(ids))!=6 or not all(map(valid_id,ids)) or len(gaps)!=3:
         raise ValueError
-    rows=[]
-    for mid in ids:
-        data=b.get('matches/'+mid+'/stats')['data']
-        rows.append([mid,stamp(datetime.now(UTC)),*normalized(data,mid)])
-    send(rows,201)
-    print('Full pairs xG shots target',*[sum(r[i] is not None for r in rows) for i in (2,4,6)])
     for i,day in enumerate(('2025-11-22','2025-07-20','2026-02-08')):
         data=b.get('date/'+day+'?status=all')['data']
         if data['date']!=day or not isinstance(data['matches'],list):
@@ -92,18 +93,27 @@ def study(b):
         finals=[m for m in matches if m.get('status')=='finished' and valid_id(m.get('id'))
                 and all(type(m.get(k)) is int and 0<=m[k]<=99 for k in ('score_home','score_away'))]
         print('Gap index matched final',i,len(matches),len(finals))
+    rows=[]
+    for mid in ids:
+        data=b.get('matches/'+mid+'/stats')['data']
+        rows.append([mid,stamp(datetime.now(UTC)),*normalized(data,mid)])
+    send(rows,201)
+    print('Full pairs xG shots target',*[sum(r[i] is not None for r in rows) for i in (2,4,6)])
 
 
 if __name__=='__main__':
     b=Budget()
     b.ceiling=9
-    b.remaining=14858
+    b.remaining=14857
     try:
         if (os.getenv('GITHUB_REPOSITORY'),os.getenv('GITHUB_REF'),os.getenv('GITHUB_RUN_ATTEMPT'))!=(
-            'cemeldemir/football-goal-analytics','refs/heads/sprint1/sample-1212','1'):
+            'cemeldemir/football-goal-analytics','refs/heads/sprint1/sample-fix-1212','1'):
             raise ValueError
         study(b)
     except Exception as e:
+        import traceback
+        lines=[f.lineno for f in traceback.extract_tb(e.__traceback__) if f.filename==__file__]
+        print('Stage lines',lines)
         raise SystemExit('Stopped '+type(e).__name__) from None
     finally:
         print('Calls and last validated balance',b.calls,b.remaining)

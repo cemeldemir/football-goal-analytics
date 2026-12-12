@@ -1,7 +1,7 @@
 export const issuer = 'https://token.actions.githubusercontent.com'
 export const endpoint = 'https://heehctawxzhagzsuysyn.supabase.co/functions/v1/fga-sample'
 export const repo = 'cemeldemir/football-goal-analytics'
-export const ref = 'refs/heads/sprint1/sample-1212'
+export const ref = 'refs/heads/sprint1/sample-fix-1212'
 export const workflow = repo + '/.github/workflows/sample.yml@' + ref
 export function assert(ok) { if (!ok) throw Error('denied') }
 
