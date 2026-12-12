@@ -40,3 +40,6 @@ do $$begin
  or not has_table_privilege('fga_sample','fga_core.lookup_scope','select') then raise exception 'lookup scope';end if;
 end$$;
 SQL
+
+run_sql < supabase/migrations/*_strata.sql
+run_sql < tests/strata.sql
