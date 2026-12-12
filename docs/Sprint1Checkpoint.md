@@ -124,3 +124,107 @@ Do not classify the 9,188 raw score rows as complete real-world history.
 The current Norwegian season also warrants a separate cutoff-based
 official calendar coverage comparison. No new API calls or production
 writes during this independent review.
+
+## Private v6 and sample reconciliation
+
+12 December 2026. This section supersedes the earlier checkpoint.
+No historical import was repeated. New private migrations only.
+
+| Recorded version | Purpose |
+|---|---|
+| 20261212111918 | Date and league scoped evidence, source ID arrays, canonical view |
+| 20261212112126 | Equivalent keyed joins for conflict checks |
+| 20261212112441 | Non-login writer, allowlist and receipt-bound paired stats |
+| 20261212112623 | Three ordered missing pair checks, read-only to the sample role |
+
+### FGA-012 and FGA-013
+
+One reviewed Serie B mapping applies from August 2026 through June 2027.
+The private DB stores the exact identifiers, both official links above and
+review time. Ordered canonical teams, league, season, provider and UTC kickoff
+define the group. Fail closed on self-matches, score differences, unreviewed
+duplication or multiple same-day assignments. Always filter quarantined rows
+out of research. Version and freeze the map before any training. The current
+view targets this calendar window only. Preserve 9,188 finished groups,
+226 calendar source rows and 224 upcoming groups. Zero quarantined groups
+under this check. Broader identity certification remains open.
+
+The [official Norway results](https://www.eliteserien.no/resultater) through
+6 December contain 232 played entries, versus 192 provider finals in 2026.
+July has 27 versus zero, August 28 versus 15. Other monthly counts agree.
+This is a count comparison. Reconcile exact fixture identities before any
+backfill. [Schedule](https://www.eliteserien.no/terminliste) shows eight
+remaining round 30 entries for 13 December.
+
+Three documented date lookups with status=all checked the private ordered
+league/team gap set for 22 Nov 2025, 20 July 2025 and 8 Feb 2026.
+One Norwegian candidate did not meet final ID/status/score requirements.
+Neither Danish date returned a matching ordered pair. All three remain
+missing. Keep the two administrative cases separate from training and
+grading. No substitute source ingested without verified rights.
+
+### UAT evidence
+
+Private source 39285029350224d949da35e4cc873142b2b496bc, deployment
+appgdep_6b1d2ef125548191925c9afe02596fef succeeded. One owner, no other
+users, groups, editors or external visitors. Anonymous root and five assets
+401 before and after, source 401 after. Browser reached sign-in. Signed-in
+v6 review remains pending. Results assets unchanged. UTC dates 12–19 now
+show 71, 70, 11, 0, 1, 1, 11, 59 matchups. Snapshot 10:16 UTC.
+
+Private build uses research_form.sql with the receipt for each day,
+including the empty day. Descriptive same-league finals played before the
+calendar cutoff, home side at home and away side away, across seasons.
+Data was assembled later and is not a point-in-time backtest. Never
+substitute kickoff for observation time. Local Playwright at 390 and
+1440 px passed 147 results and 168 schedule selections per width, exact
+team order, TSİ rollover, keyboard-expanded venue samples, goals, BTTS,
+empty day and overflow checks. Model and quote fields unavailable.
+
+### FGA-014
+
+Select the earliest eligible single-source final per season, tie-break by
+fixture ID, for England Premier League, Serie A and Eredivisie across both
+seasons. [First job](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48968707773)
+stopped with ValueError after one call and zero inserts. The original code
+rejected repeated keys. The precise error was not logged. Require consensus
+across groups and reject conflicting values. The [corrected job](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48968841688)
+at c5da49bb2a817e7483b6c14e370f70947833abcb passed 24 Python tests,
+three gap checks and six detail requests. Ten total requests including
+the stopped attempt. Last reported balance 14,848. Endpoint v4 closed
+with JWT enforcement. Invalid and anonymous probes both 401.
+
+One receipt, six distinct matched final IDs and twelve sides verified
+with paired full-period xG, shots and on-target counts. All six passed
+shot bounds and opposite-side xGA equality. Derived xGA only. The earlier
+discovery reported zero direct xGA pairs. Observation timestamps
+11:29:25–11:29:27 UTC are postgame. Exclude from earlier predictions.
+No general completeness inference from six matches.
+
+Local PostgreSQL 17.12 tested date scope, collision quarantine, reviewed
+grouping, RLS/grants, out-of-scope rejection, nulls, zero, shot bounds and
+duplicate prevention. Signed JWT and payload tests and Deno check passed.
+19 private tables with forced RLS and no anonymous or authenticated client
+grants. Security and performance advisors returned no warnings or errors.
+Informational findings include deny-all RLS and unindexed foreign keys.
+
+Next proposal only. Recheck eligible IDs after gap reconciliation. At most
+9,182 current unsampled IDs, one call each if supported. The last nominal
+headroom above 1,500 was 13,348, not a future allowance. Start with a
+separately reviewed stratified batch of up to 40 unsampled fixtures, one
+per league-season. Record missing, incomplete and conflicting metrics by
+cell and validate receipt counts before considering batches of 100.
+Use a fresh manifest and least-privilege writer, skip prior receipts, stay
+below four requests/second, stop on quota drift, stale dates, earliest reset,
+403 or 429. No bulk authorization, unattended schedule or workflow left active.
+
+### FGA-015
+
+The [targeted study](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48968054747)
+confirmed Free with 91 remaining. The first league/date/season fixture
+request for 2026 returned HTTP 200 with a plan/season error naming 2022
+and 2024. Stopped before the targeted bet 8 query. Two calls, 14 of 25
+attempts across studies. No rate-limit denial established. An earlier
+date-only result does not prove explicit season entitlement. No workaround,
+new quotes, odds writes or publication. Current scoped coverage and
+[licensing](https://www.api-football.com/terms) remain unresolved.
