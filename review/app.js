@@ -1,6 +1,6 @@
 const app = document.querySelector('#app')
 const tabs = [...document.querySelectorAll('nav button')]
-let day = 0, selected = -1
+let day = 0, selected = -1, future = false, offset = 0
 const date = (i,format) => new Date(Date.UTC(2026,11,11-i)).toLocaleDateString('en-GB',{timeZone:'UTC',...format})
 const heading = (title,desc,controls='') => `<div class="row"><div><h1>${title}</h1><p>${desc}</p></div>${controls}</div>`
 const pitch = `<svg aria-hidden="true" viewBox="0 0 500 220" preserveAspectRatio="xMaxYMid slice">
@@ -11,14 +11,57 @@ const pitch = `<svg aria-hidden="true" viewBox="0 0 500 220" preserveAspectRatio
 <path d="M110 170Q170 12 330 95T490 42" stroke="#c1ff62" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
 <circle cx="329" cy="94" r="18" fill="#c1ff62" opacity=".25"/><circle cx="329" cy="94" r="9" fill="#c1ff62"/></svg>`
 const meter = (label,n) => `<div class="row"><b>${label}</b><span>${n} / 80</span></div><div class="track"><div style="width:${100*n/80}%"></div></div>`
+// Upcoming uses UTC date buckets. A verified empty day must have a receipt.
+const scheduleDays = {}
+function timeInTurkey(iso) {
+  return new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Istanbul',day:'numeric',month:'short',
+    hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(iso))+' TSİ'
+}
+function renderSchedule(rows){
+  const root=app.querySelector('#upcoming')
+  for(const [iso,i,home,away] of rows){
+    const item=document.createElement('div')
+    item.className='fixture'
+    const label=document.createElement('small')
+    label.textContent=leagues[i].name+' · '+timeInTurkey(iso)
+    const teams=document.createElement('div')
+    teams.className='teams'
+    for(const value of [home,'vs',away]){
+      const team=document.createElement('span')
+      team.textContent=value
+      teams.append(team)
+    }
+    item.append(label,teams)
+    root.append(item)
+  }
+}
 function game(){
   const pool = selected < 0 ? leagues : [leagues[selected]]
+  const head=heading('Game Center',future?'Upcoming · 12–19 Dec 2026 · UTC dates':'Finished matches · 5–11 Dec 2026 · UTC kickoff dates',
+    `<select aria-label="League"><option value="-1">All leagues (20)</option>${leagues.map((l,i)=>`<option value="${i}" ${selected===i?'selected':''}>${l.name}</option>`).join('')}</select>`)+
+    `<div class="modes" role="group" aria-label="Match view">
+    <button data-mode="results" aria-pressed="${!future}">Results</button>
+    <button data-mode="upcoming" aria-pressed="${future}">Upcoming</button></div>`
+  if(future){
+    const key='2026-12-'+(12+offset)
+    const feed=scheduleDays[key]
+    const rows=feed ? feed.rows.filter(([,i])=>selected<0||selected===i) : []
+    app.innerHTML=head+`<section class="hero" aria-live="polite">${pitch}
+      <div class="eyebrow">${date(-1-offset,{weekday:'long',day:'numeric',month:'long'})} · UTC</div>
+      <h2>${feed?rows.length+' upcoming':'Schedule unverified'}</h2>
+      <p>${feed?'PitchAPI snapshot · '+feed.observed:'No provider snapshot for this date.'}</p></section>
+      <div class="datebar future">${Array.from({length:8},(_,n)=>`<button data-future="${n}" aria-pressed="${offset===n}" class="${offset===n?'active':''}" aria-label="${n+12} December"><small>${date(-1-n,{weekday:'short'})}</small>${n+12}</button>`).join('')}</div>
+      <div class="layout"><section class="panel" id="upcoming"><h2>Fixtures</h2>
+      <p>${!feed?'No verified receipt for this date. The number of matches is unknown.':rows.length?'Home on the left · Away on the right':'No upcoming fixtures returned for this selection.'}</p></section>
+      <aside class="panel"><h2>Kickoff times</h2><p>Choose a UTC date. Kickoffs use Türkiye time (TSİ, UTC+3). Late matches can start the next day in Türkiye.</p>
+      <p>BTTS odds have not been verified.</p><button id="health">View data health →</button></aside></div>`
+    renderSchedule(rows)
+  } else {
   const active = pool.filter(l=>l.days[day]>0).sort((a,b)=>b.days[day]-a.days[day])
   const total = active.reduce((s,l)=>s+l.days[day],0)
   const end = 0
   const arrow = (offset,label,icon)=>`<button class="arrow" aria-label="${label}" data-i="${day+offset}" ${day+offset<0||day+offset>6?'disabled':''}>${icon}</button>`
-  app.innerHTML = heading('Game Center','Finished matches · 5–11 Dec 2026 · UTC kickoff dates',
-    `<select aria-label="League"><option value="-1">All leagues (20)</option>${leagues.map((l,i)=>`<option value="${i}" ${selected===i?'selected':''}>${l.name}</option>`).join('')}</select>`)+
+  app.innerHTML=head+
     `<section class="hero" aria-live="polite">${pitch}<div class="eyebrow">${date(day,{weekday:'long',day:'numeric',month:'long'})}</div>
     <strong>${total}</strong><b>finished ${total===1?'match':'matches'}</b>
     <p>${active.length} of ${pool.length} ${pool.length===1?'league':'leagues'} with results</p><p>Snapshot · ${asOf}</p></section>
@@ -37,6 +80,17 @@ function game(){
     ${meter('Final scores',80)}${meter('Expected goals',80)}
     <p>BTTS odds unavailable from PitchAPI.</p><button id="health">View data health →</button></aside></div>`
   renderResults(snapshot,new Date(Date.UTC(2026,11,11-day)).toISOString().slice(0,10),selected,total)
+  }
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{
+    future=b.dataset.mode==='upcoming'
+    game()
+    app.querySelector('[data-mode][aria-pressed=true]').focus()
+  })
+  app.querySelectorAll('[data-future]').forEach(b=>b.onclick=()=>{
+    offset=Number(b.dataset.future)
+    game()
+    app.querySelector('.future .active').focus()
+  })
   app.querySelector('select').onchange=e=>{selected=Number(e.target.value);game();app.querySelector('select').focus()}
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
     day=Number(b.dataset.i)
@@ -66,7 +120,7 @@ function health(){
   app.innerHTML=heading('Data Health','PitchAPI · Football DB snapshot · '+asOf)+
     `<section class="panel health"><h2>5–11 December · UTC</h2>
     <b>${snapshot.length} finished</b> · ${snapshot.filter(r=>r[4]&&r[5]).length} KG VAR · ${snapshot.filter(r=>!r[4]||!r[5]).length} KG YOK
-    <p>Final scores only. The earlier discovery sample below measures field availability separately. No xG was imported.</p></section>`+
+    <p>Results snapshot only. ${Object.keys(scheduleDays).length===8 ? Object.values(scheduleDays).reduce((n,f)=>n+f.rows.length,0)+' upcoming fixtures · 12–19 Dec UTC · separate snapshot, no scores.' : 'Upcoming coverage unverified.'} The earlier discovery sample below measures field availability separately. No xG was imported.</p></section>`+
     `<div class="layout"><section class="panel"><h2>Discovery · 80 sampled matches</h2>
     ${['Final score','Expected goals (xG)','Shots','Shots on target'].map(s=>meter(s,80)).join('')}${meter('Direct xGA key',0)}
     <p>Opposing xG is a candidate for derived xGA. Historical pregame timestamps remain unverified. BTTS prices are outside the provider contract.</p></section>

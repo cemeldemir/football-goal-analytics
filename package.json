@@ -2,7 +2,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/oidc.mjs"
+    "test": "node tests/oidc.mjs && node tests/cells.mjs"
   },
   "devDependencies": {
     "jose": "6.1.3",

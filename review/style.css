@@ -78,3 +78,8 @@ main.wrap{margin:20px auto}
 aside .stat+h2{margin-top:24px}
 .hero p{max-width:75%}
 @media(max-width:650px){.hero p{max-width:100%}.hero svg{opacity:.25}}
+.modes{display:inline-flex;padding:4px;background:#e1ebe5;gap:4px;border-radius:13px;margin-bottom:18px}
+.modes button{background:transparent;border:0;font-weight:650;min-width:114px}
+.modes button[aria-pressed=true]{background:white;box-shadow:0 1px 4px #16372820}
+.hero h2{font-size:clamp(23px,3vw,35px);margin:12px 0 6px}
+@media(max-width:650px){.modes{display:flex}.modes button{flex:1}.future{display:grid;grid-template-columns:repeat(4,1fr)}}

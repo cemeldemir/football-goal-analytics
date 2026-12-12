@@ -31,8 +31,10 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 |---|---|---|
 | FGA-009 · Identity and writer | Complete | Pinned GitHub identity, authenticated import, endpoint closed |
 | FGA-010 · Initial UTC week | Complete | 191 unique finished matches. One committed receipt |
-| FGA-011 · UAT-001.1 score display | Published, owner review pending | Site v3. Both widths pass locally. Hosted check needs owner session |
-| FGA-012 · Historical coverage | Plan ready, import pending | See [budget and safeguards](docs/Sprint1.md). No additional seasons requested yet |
+| FGA-011 · UAT-001.1 | Complete | Owner verified v3, including 19 on Dec 11 and 61 on Dec 6 |
+| FGA-012 · History | Partial | 30/40 cells, 6,520 unique finals. Ten prior-season cells deferred |
+| FGA-013 · Calendar | Snapshot published | 226 upcoming, eight UTC receipts, private v5. Hosted owner review pending |
+| FGA-014 · Statistics | Deferred | No detail calls. Separate sample budget needed |
+| FGA-015 · BTTS | Blocked | Free confirmed, 20 mappings, bet 8. Daily quota check stopped fixture discovery |
 
-Next step is owner verification of the 11 December results and the empty
-10 December filter. Follow with quota and history review before backfill.
+Next investigate the API-Football daily headers before any new probe. See [Sprint 1](docs/Sprint1.md#verified-calendar-and-history).
