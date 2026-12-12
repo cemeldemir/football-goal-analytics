@@ -34,8 +34,12 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 | FGA-011 · UAT-001.1 | Complete | Owner verified v3, including 19 on Dec 11 and 61 on Dec 6 |
 | FGA-012 · History | Coverage review | 40/40 cells, 9,188 finals, missing matches documented |
 | FGA-013 · Identity | Private v6 | 226 observations, 224 matchups, 191 score rows preserved |
-| FGA-014 · Stats | Stratified batch validated | 46 finals, 92 sides. Next 100 proposed only |
-| FGA-015 · Quotes | Blocked | Explicit 2026 season request rejected on Free |
+| FGA-014 · Stats | Stratified batch validated | 146 finals, 292 sides. Expansion pending |
+| FGA-015 · Quotes | Free only | Dino offline tests pass. Separate key and scoped study pending |
+
+## Sprint 2 · Feature preparation
+
+[FGA-016 eligibility, FGA-017 score windows, FGA-018 xG windows and FGA-019 evaluation](docs/Sprint2.md). Offline masks tested. No model runs.
 
 ## Sprint 6 · Owner review and validation
 

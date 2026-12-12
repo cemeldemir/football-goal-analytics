@@ -1,0 +1,8 @@
+-- Aggregate only. The receipt identifies the immutable writer and review window.
+select q.flags,count(*) pairs,count(distinct (s.league_id,s.season_id)) cells,count(*) filter(where q.repeated) repeated,count(*) filter(where h.shots>=h.on_target and a.shots>=a.on_target and h.xga is not distinct from a.xg and a.xga is not distinct from h.xg and (h.xga is null or h.xga_method='opponent_xg') and (a.xga is null or a.xga_method='opponent_xg') and h.observed_at=q.observed_at and a.observed_at=q.observed_at and h.observed_at>f.kickoff and h.ingested_at>=h.observed_at and a.ingested_at>=a.observed_at) valid,min(q.observed_at) first_obs,max(q.observed_at) last_obs from fga_core.panel_quality q join fga_core.panel s using(slot) join fga_core.fixtures f on f.provider=s.provider and f.fixture_id=s.fixture_id join fga_core.receipts r on r.run_id=q.run_id join fga_core.stats h on h.fixture_id=s.fixture_id and h.side='home' and h.run_id=q.run_id join fga_core.stats a on a.fixture_id=s.fixture_id and a.side='away' and a.run_id=q.run_id where r.actions_run='48974998409' and r.revision='550ed3d09530818f9c1da19c3dd5510f879917cd' group by q.flags;
+select l.country_code,l.name,s.season_id,q.flags,q.repeated,count(a.side) sides,
+ count(a.xg) xg_sides,count(a.xga) derived_sides,count(a.shots) shots_sides,count(a.on_target) target_sides
+from fga_core.panel s join fga_core.leagues l using(provider,league_id)
+left join fga_core.panel_quality q using(provider,slot)
+left join fga_core.stats a on a.provider=s.provider and a.fixture_id=s.fixture_id and a.run_id=q.run_id
+group by 1,2,3,4,5 order by 1,2,3;

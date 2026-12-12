@@ -154,14 +154,20 @@ function health(){
   app.innerHTML=heading('Data Health','PitchAPI · Football DB snapshot · '+asOf)+
     `<section class="panel health"><h2>5–11 December · UTC</h2>
     <b>${snapshot.length} finished</b> · ${snapshot.filter(r=>r[4]&&r[5]).length} KG VAR · ${snapshot.filter(r=>!r[4]||!r[5]).length} KG YOK
-    <p>Results snapshot only. ${Object.keys(scheduleDays).length===8 ? Object.values(scheduleDays).reduce((n,f)=>n+f.rows.length,0)+' matchups from 226 provider rows · 12–19 Dec UTC. Two reviewed duplicates grouped. Calendar captured 12 Dec, 10:16 UTC.' : 'Upcoming coverage unverified.'} The earlier discovery sample below measures field availability separately. No xG is used in these cards.</p></section>`+
-    `<div class="layout"><section class="panel"><h2>Discovery · 80 sampled matches</h2>
-    ${['Final score','Expected goals (xG)','Shots','Shots on target'].map(s=>meter(s,80)).join('')}${meter('Direct xGA key',0)}
-    <p>Opposing xG is a candidate for derived xGA. Historical pregame timestamps remain unverified. BTTS prices are outside the provider contract.</p></section>
-    <aside class="panel"><h2>Season access</h2>
-    ${[['Leagues mapped','20 / 20'],['Accessible','40 / 60'],['Plan blocked','20 / 60'],['Finished','9,187 / 9,197']].map(([k,v])=>`<div class="stat">${k}<strong>${v}</strong></div>`).join('')}
-    <p>Two finished matches per accessible league-season, sorted by identifier. Sample completeness cannot establish full coverage.</p>
-    <p><a href="https://github.com/cemeldemir/football-goal-analytics/blob/28f5b76/docs/Data%20Availability%20Matrix.md">Review the full matrix ↗</a></p></aside></div>`
+    <p>Results snapshot only. ${Object.keys(scheduleDays).length===8 ? Object.values(scheduleDays).reduce((n,f)=>n+f.rows.length,0)+' matchups from 226 provider rows · 12–19 Dec UTC. Two reviewed duplicates grouped. Calendar captured 12 Dec, 10:16 UTC.' : 'Upcoming coverage unverified.'} This is a snapshot, not a live feed.</p></section>`+
+    `<div class="layout"><section class="panel"><h2>Post-match statistics</h2>
+    <p>12 Dec 2026 · 12:37 UTC · 40 league-seasons</p>
+    <div class="stat">Finals sampled<strong>146 / 9,188</strong></div>
+    <p>6 pilot + 40 stratified + 100 new · 292 team records. Each metric counts matches with both sides available.</p>
+    ${[['Expected goals',145],['Shots',146],['Shots on target',146],['Derived xGA',145],['Direct xGA',0]].map(([name,n])=>
+      `<div class="stat">${name}<strong>${n} / 146</strong></div>`).join('')}
+    <p>Derived xGA uses the opponent’s xG. One missing pair stays unknown. These observations were captured after the matches and are excluded from pregame forecasts.</p></section>
+    <aside class="panel"><h2>Coverage checks</h2>
+    <div class="stat">Leagues<strong>20</strong></div>
+    <div class="stat">Latest batch<strong>100 / 100</strong></div>
+    <p>All 100 had paired xG, shots and shots on target. This sample cannot establish full historical coverage.</p>
+    <h2>Norway · 2026</h2><p>192 stored finals against 232 official results through 6 Dec. Forty missing fixtures and two kickoff discrepancies are under review.</p>
+    <h2>Prematch data</h2><p>No verified odds feed or calibrated model. Form cards use recorded results only.</p></aside></div>`
 }
 function lab(){
   app.innerHTML=heading('Model Lab · BTTS Board','Research plan · No models trained or predictions available')+

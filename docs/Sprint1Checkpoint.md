@@ -335,3 +335,92 @@ seasons with all ordered pair slots and the five earlier gaps. Only Norway
 had a current internal gap of at least 21 days (76 days). All 20 had a
 final within 14 days of 12 December. Breaks, split rounds and future games
 limit these signals. No claim of complete real-world coverage.
+
+## Panel of 100 · 12 December 2026
+
+[Run 48974998409](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48974998409)
+used 550ed3d09530818f9c1da19c3dd5510f879917cd. Only the new
+20261212123535 panel migration was applied to the football project.
+[Selection](../tests/panel_manifest.sql) screened 9,142 remaining finals.
+Exclude all earlier scopes, known quarantines and multi-source groups.
+Two evenly spaced ranks in each smaller cell, three in each of the 20
+largest cells, ordered by kickoff then ID, with league and season as size
+tie-breakers. This gave 41 current and 59 preceding-season finals. Two
+Norway 2026 selections each matched a unique official UTC kickoff and
+score in a transient check. No official data retained or new gap lookup.
+Selection was blind to outcomes and metric availability. No claim of
+official certification across the rest of the sample.
+
+The restricted writer used a frozen ordered digest, signed SHA/ref/workflow
+and body, and verified the match and both participant IDs. First detail
+response reported 14,807 remaining of 15,000, reset 44,592 seconds.
+All 100 requests completed, no retry, last balance 14,708. Minimum 350 ms
+between requests, a 1,500 reserve, dated clock and earliest-reset guard.
+Endpoint fga-panel v2 is closed, JWT enforced. Both anonymous and invalid
+token checks returned 401 before and after. The one-time workflow and
+trigger ref were retired. Checkout emitted a Node runtime deprecation
+warning. Review a newer pinned checkout before any later job.
+
+[Receipt audit](../tests/panel_reconcile.sql) verified one atomic receipt,
+100 quality entries across all 40 cells and 200 sides. No overlap with
+the 46 earlier finals. All 100 full-match responses had paired xG, shots
+and shots on target. Direct xGA 0/100. All had repeated keys with agreement
+on normalized values. No incomplete or conflicting pairs. Observed
+12:36:47–12:37:41 UTC. Never backdate availability to kickoff.
+
+| Verified metric | New batch | Cumulative |
+|---|---:|---:|
+| Finals with paired observations | 100 | 146 |
+| Team sides | 200 | 292 |
+| Paired xG | 100 | 145 |
+| Paired shots and shots on target | 100 | 146 |
+| Derived xGA from opponent xG | 100 | 145 |
+| Direct xGA | 0 | 0 |
+
+9,188 final rows, 226 schedule rows and 48 intake cells were unchanged.
+The Czech missing pair stays null. Twenty-three forced-RLS tables, no
+anonymous/authenticated client table access. Security and performance
+advisors had no warning or error. PostgreSQL 17.12 rollback tests covered
+out-of-scope IDs, replay, rejected shot counts, nullable coverage and grants.
+26 Python tests passed in CI, 36 locally after offline adapter and mask
+work. Node signed identity and payload checks and Deno check passed.
+
+Private v7 source 70ea675479b16db2bbd4b1850e52af56c14d8acd, deployment
+appgdep_6b1d408290ec819186052715526a2b73 succeeded at the same URL.
+Data Health only. Results, calendar, form and fixture timestamps unchanged.
+One owner, no other audience. Anonymous root and all assets returned 401
+before and after, source 401 after. Local private browser regression
+passed at 390 and 1440 px, including health denominators, 147 result
+selections and 168 calendar selections per width. Signed-in v7 pending.
+
+### Next gate · No bulk job
+
+9,042 remaining before exclusions. Nominal headroom at last observation
+was 13,208 above reserve. No assumption that this balance will persist.
+Propose a second independent 100, then at most 5 reviewed receipts of 100
+per manual tranche. A reusable batch-scoped ledger must replace adding
+one-off roles and tables before expansion. Freeze eligible single-source
+IDs, exclude consumed IDs even when all fields were missing and hold
+administrative outcomes, unresolved times and identity disputes. Reconcile
+receipt, SHA, row and per-cell coverage before each next tranche. Stop on
+quota/clock uncertainty, transport errors, denial, conflicts or unexpected
+identity. Review new missingness before expanding. No automatic reruns.
+
+### FGA-012 · Permitted-source decision
+
+* [PitchAPI terms](https://pitchapi.dev/terms) permit internal research on
+  returned data. [League documentation](https://pitchapi.dev/docs/leagues)
+  covers calendar-year seasons. A future documented correction or licensed
+  source with an exact crosswalk would justify a new review. No repeated
+  failed lookups or guessed provider IDs.
+* [OpenFootball Europe](https://github.com/openfootball/europe) offers
+  public-domain data under CC0. The [Norway directory](https://github.com/openfootball/europe/tree/master/norway)
+  reviewed here stopped at 2025. It cannot currently fill the 2026 gap.
+* [Football-Data Norway](https://www.football-data.co.uk/norway.php)
+  advertises a free file updated 8 December for quantitative spreadsheet
+  testing. Its landing page does not establish a reusable DB or Site
+  license, or exact kickoff, ID and status completeness. No file imported.
+* The [official restrictions](https://www.eliteserien.no/vilkar-og-betingelser)
+  still preclude treating the transient comparison as an ingestion license.
+  Keep the 40 missing, two time conflicts, three earlier played gaps and
+  two administrative cases separate. No official-source rows added.

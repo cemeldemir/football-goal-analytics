@@ -153,3 +153,63 @@ should be ranked from catalogue counts alone. Require both sides at one
 bookmaker and timestamp, an unambiguous ordered fixture match, capture
 before kickoff and prediction cutoff, explicit unsupported or missing
 states, bookmaker counts and denominators for each league. No imputed odds.
+
+## Free-only decision · FGA-015
+
+Cem chose free sources. API-Football's explicit season denial remains a
+stop. Do not reuse a different project's subscription or split accounts.
+No live odds request was made in this pass. Credential names could not be
+enumerated because the GitHub Actions secret metadata endpoint returned
+403 to this integration. No environment values were inspected.
+
+**Dino first.** The [signup page](https://dino.markets/signup/) offers
+Google, GitHub and email. Use a permitted owner account on Free, no card.
+In [Dashboard → Keys](https://dino.markets/dashboard/#keys) create a
+football-only key if needed. It is shown once. Save directly in the
+[football repository Actions secrets](https://github.com/cemeldemir/football-goal-analytics/settings/secrets/actions)
+as FGA_DINO_API_KEY. Never put keys in chat, URLs, code or client assets.
+See [key instructions](https://dino.markets/docs/keys/). No new account
+was created. No key presence or balance is assumed.
+
+The [BTTS guide](https://dino.markets/guides/both-teams-to-score-odds-api/)
+explicitly includes this market on Free. The [schema](https://api.dino.markets/v2/openapi.json)
+documents GET /v2/odds with league, status=scheduled, period=game,
+markets=both_teams_to_score, bounded start_after/start_before, limit=5
+and cursor. Use bearer auth in the reviewed runner only. The catalogue
+has 20 matching pages. Actual measured Dino coverage remains untested.
+Confirm settlement conventions for regulation time and stoppage before
+matching markets. updated_at means first sight of the current prices,
+distinct from local capture and the page's as_of.
+
+[Terms](https://dino.markets/terms/) allow own-record retention and
+display subject to restrictions. [Acceptable use](https://dino.markets/acceptable-use/)
+prohibits splitting accounts to bypass limits. No feed, dataset export,
+credential sharing or public quote publication. No historical plan.
+
+| Conditional study | Max calls | Credit cap | Minimum reserve |
+|---|---:|---:|---:|
+| Dino Free | 5 | 20 | 500 monthly |
+| The Odds API | 6 | 4 | 100 monthly |
+| PropLine | 5 | 5 | 250 daily |
+
+All local caps include metadata and pagination. Minimum 10-second gaps.
+For Dino, verify the actual Free dashboard allowance before a reviewed
+zero-cost leagues request. Then at most four pages of five priced events,
+one league/day per scope, using a licensed football crosswalk. Current
+prices debit per priced event, event lists per listed event. Verify
+[credit headers](https://dino.markets/docs/credits/) last, used, remaining,
+100/minute Free limit and remaining. Stop on missing or inconsistent
+accounting, unexpected plan or response, reset ambiguity, errors or denial.
+If a cursor remains, label the scope partial. Never treat a missing page
+as no market. No transport is enabled in the offline harness.
+
+[Adapter and harness](../free_odds.py) use a reviewed oriented event and team
+crosswalk plus exact UTC kickoff, one active bookmaker market with Yes
+and No above one, observed before kickoff and by the evaluation cutoff.
+The proposed 30-minute freshness rule is conservative and configurable.
+Exclude ambiguous mappings and conflicting duplicates. Report paired games
+against all frozen eligible games, per league, and no rate on partial pages
+or an empty denominator. Synthetic tests are not actual coverage evidence.
+Only consider separate FGA_ODDS_API_KEY or FGA_PROPLINE_API_KEY if Dino
+leaves a measured gap and independent lawful quota is confirmed. Neither
+fallback credential is requested now.

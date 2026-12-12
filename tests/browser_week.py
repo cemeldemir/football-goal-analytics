@@ -92,6 +92,8 @@ def run():
             check([r for r in rows if r[0]=='2026-12-11' and r[1]==1])
             page.locator('#health').click()
             assert '191 finished' in page.inner_text('main')
+            for value in ('146 / 9,188','145 / 146','0 / 146','100 / 100','292 team records'):
+                assert value in page.inner_text('main')
             fit()
             page.get_by_text('League Explorer',exact=True).click()
             assert page.locator('article').count()==20
