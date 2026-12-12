@@ -18,3 +18,6 @@ SQL
 run_sql < supabase/migrations/20261212062305_football.sql
 run_sql < tests/smoke.sql
 run_sql < tests/permissions.sql
+
+run_sql < supabase/migrations/*_week.sql
+run_sql < tests/week.sql

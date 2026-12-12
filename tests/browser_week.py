@@ -1,0 +1,79 @@
+"""Offline browser regression for the private distribution. No web server, screenshots or data output."""
+import json
+from pathlib import Path
+import sys
+from playwright.sync_api import sync_playwright
+
+def run():
+    root=Path(sys.argv[1]).resolve()
+    rows=json.loads((root/'results.js').read_text().split('const snapshot = ')[1].splitlines()[0])
+    leagues=json.loads((root/'counts.js').read_text().partition('=')[2].strip().rstrip(';'))
+    assert len(rows)==191 and len(leagues)==20
+    with sync_playwright() as pl:
+        browser=pl.chromium.launch(executable_path='/usr/bin/chromium')
+        for width in [390,1440]:
+            page=browser.new_page(viewport={'width':width,'height':950})
+            errors=[]
+            page.on('pageerror',lambda _: errors.append(1))
+            def intercept(route):
+                path=route.request.url.replace('http://127.0.0.1:8844/','')
+                if path in {'index.html','app.js','results.js','counts.js','style.css'}:
+                    route.fulfill(path=root/path)
+                else:
+                    route.abort()
+            page.route('**/*',intercept)
+            page.goto('http://127.0.0.1:8844/index.html')
+            page.set_default_timeout(3000)
+            def fit():
+                assert page.evaluate("""document.documentElement.scrollWidth<=innerWidth &&
+                  [...document.querySelectorAll('.fixture,.teams,.tag,nav button,.stat')].every(
+                    e=>e.scrollWidth<=e.clientWidth+1)""")
+            def check(expected):
+                fit()
+                assert page.locator('.hero strong').inner_text()==str(len(expected))
+                assert page.locator('#results p').count()
+                assert page.locator('.fixture').evaluate_all("""nodes=>nodes.map(n=>[
+                   n.querySelector('small').textContent,...[...n.querySelectorAll('.teams span')].map(s=>s.textContent),
+                   n.querySelector('strong').textContent,n.querySelector('.tag').textContent])""")==[
+                    [leagues[i]['name'],h,a,f'{x} – {y}','KG VAR' if x and y else 'KG YOK']
+                    for _,i,h,a,x,y in expected]
+                yes=sum(min(r[-2:])>0 for r in expected)
+                assert page.locator('aside .stat strong').all_text_contents()==[str(yes),str(len(expected)-yes)]
+            for day in range(11,4,-1):
+                if day<11:
+                    page.get_by_label('Previous day').press('Enter')
+                expected=[r for r in rows if r[0]==f'2026-12-{day:02d}']
+                check(expected)
+                for i in range(20):
+                    page.locator('select').select_option(str(i))
+                    check([r for r in expected if r[1]==i])
+                page.locator('select').select_option('-1')
+            assert page.get_by_label('Previous day').is_disabled()
+            page.get_by_label('Next day').click()
+            page.get_by_label('11 December').click()
+            assert page.get_by_label('Next day').is_disabled()
+            page.locator('#health').click()
+            assert '191 finished' in page.inner_text('main')
+            fit()
+            page.get_by_text('League Explorer',exact=True).click()
+            assert page.locator('article').count()==20
+            fit()
+            page.locator('select').select_option('Germany')
+            assert page.locator('article').count()==2
+            page.locator('input').fill('2.')
+            assert page.locator('article').count()==1
+            page.get_by_text('Model Lab',exact=True).press('Enter')
+            assert page.locator('.tag').count()==5
+            fit()
+            assert not errors
+            print('PASS',width,'191 rows, 147 selections',flush=True)
+            page.close()
+        browser.close()
+
+if __name__=='__main__':
+    try:
+        run()
+    except Exception as exc:
+        import traceback
+        print(type(exc).__name__,[f.lineno for f in traceback.extract_tb(exc.__traceback__) if f.filename==__file__])
+        sys.exit(1)

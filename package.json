@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/oidc.mjs"
+  },
+  "devDependencies": {
+    "jose": "6.1.3",
+    "postgres": "3.4.7"
+  }
+}
