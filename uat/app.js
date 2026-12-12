@@ -1,0 +1,80 @@
+const app = document.querySelector('#app')
+const tabs = [...document.querySelectorAll('nav button')]
+let day = 0, selected = -1
+const date = (i,format) => new Date(Date.UTC(2026,11,11-i)).toLocaleDateString('en-GB',{timeZone:'UTC',...format})
+const heading = (title,desc,controls='') => `<div class="row"><div><h1>${title}</h1><p>${desc}</p></div>${controls}</div>`
+const pitch = `<svg aria-hidden="true" viewBox="0 0 500 220" preserveAspectRatio="xMaxYMid slice">
+<g transform="translate(320,100) rotate(-22)" stroke="#a1f9b7" fill="none" stroke-width="2" opacity=".35">
+<path stroke-width="55" opacity=".14" d="M-260 -200v400m110 0v-400m110 0v400m110 0v-400m110 0v400"/>
+<rect x="-280" y="-165" width="560" height="330"/><path d="M0 -165v330M280 -95H180V95H280M280 -40H240V40H280"/>
+<circle r="64"/><circle r="4" fill="white"/><path d="M180 -44Q142 0 180 44"/></g>
+<path d="M110 170Q170 12 330 95T490 42" stroke="#c1ff62" stroke-width="2" stroke-dasharray="6 7" fill="none"/>
+<circle cx="329" cy="94" r="18" fill="#c1ff62" opacity=".25"/><circle cx="329" cy="94" r="9" fill="#c1ff62"/></svg>`
+const meter = (label,n) => `<div class="row"><b>${label}</b><span>${n} / 80</span></div><div class="track"><div style="width:${100*n/80}%"></div></div>`
+function game(){
+  const pool = selected < 0 ? leagues : [leagues[selected]]
+  const active = pool.filter(l=>l.days[day]>0).sort((a,b)=>b.days[day]-a.days[day])
+  const total = active.reduce((s,l)=>s+l.days[day],0)
+  const end = Math.max(0,Math.min(21,day-3))
+  const arrow = (offset,label,icon)=>`<button class="arrow" aria-label="${label}" data-i="${day+offset}" ${day+offset<0||day+offset>27?'disabled':''}>${icon}</button>`
+  app.innerHTML = heading('Game Center','Finished matches · 14 Nov – 11 Dec 2026 · Provider dates',
+    `<select aria-label="League"><option value="-1">All leagues (20)</option>${leagues.map((l,i)=>`<option value="${i}" ${selected===i?'selected':''}>${l.name}</option>`).join('')}</select>`)+
+    `<section class="hero" aria-live="polite">${pitch}<div class="eyebrow">${date(day,{weekday:'long',day:'numeric',month:'long'})}</div>
+    <strong>${total}</strong><b>finished ${total===1?'match':'matches'}</b>
+    <p>${active.length} of ${pool.length} ${pool.length===1?'league':'leagues'} with results</p></section>
+    <div class="datebar">${arrow(1,'Previous day','‹')}${Array.from({length:7},(_,j)=>{
+      const i=end+6-j
+      return `<button data-i="${i}" aria-pressed="${i===day}" class="${i===day?'active':''}" aria-label="${date(i,{day:'numeric',month:'long'})}"><small>${date(i,{weekday:'short'})}</small>${date(i,{day:'numeric'})}</button>`
+    }).join('')}${arrow(-1,'Next day','›')}</div>
+    <div class="layout"><section class="panel"><div id="results" aria-live="polite"></div><h2>Finished by league</h2>
+    ${active.map(l=>`<div class="stat"><span class="flag">${l.flag}</span><div><b>${l.name}</b><small>${l.country}</small></div><strong>${l.days[day]}</strong></div>`).join('')||'<p>No finished matches recorded for this selection.</p>'}
+    </section>
+    <aside class="panel"><h2>Sample coverage</h2><p>All leagues · 40 league-seasons</p>
+    ${meter('Final scores',80)}${meter('Expected goals',80)}
+    <p>BTTS odds unavailable from PitchAPI.</p><button id="health">View data health →</button></aside></div>`
+  renderResults(snapshot,new Date(Date.UTC(2026,11,11-day)).toISOString().slice(0,10),selected,total)
+  app.querySelector('select').onchange=e=>{selected=Number(e.target.value);game();app.querySelector('select').focus()}
+  app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
+    day=Number(b.dataset.i)
+    const label=b.getAttribute('aria-label')
+    game()
+    const next=app.querySelector(`button[aria-label="${label}"]`)
+    ;(next&&!next.disabled?next:app.querySelector('.active')).focus()
+  })
+  document.querySelector('#health').onclick=()=>{show(2);tabs[2].focus()}
+}
+function explorer(){
+  app.innerHTML=heading('League Explorer','Current and previous seasons · four sampled results per league')+
+    `<div class="tools"><input type="search" placeholder="Search leagues or countries" aria-label="Search leagues or countries"><select aria-label="Country"><option value="">All countries</option>${[...new Set(leagues.map(l=>l.country))].sort().map(c=>`<option>${c}</option>`).join('')}</select><b aria-live="polite"></b></div><div class="grid"></div>`
+  const input=app.querySelector('input'), country=app.querySelector('select')
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+  function filter(){
+    const list=leagues.filter(l=>(!country.value||country.value===l.country)&&norm(l.name+' '+l.country).includes(norm(input.value.trim())))
+    app.querySelector('.tools b').textContent=list.length+' / 20'
+    app.querySelector('.grid').innerHTML=list.map(l=>`<article><span class="flag">${l.flag}</span><div><small>${l.country}</small><h2>${l.name}</h2>
+    <p>Finished matches<br>${l.country==='Norway'?'2026':'2026/27'} · <b>${l.finished[0]}</b><br>${l.country==='Norway'?'2025':'2025/26'} · <b>${l.finished[1]}</b></p>
+    <span class="tag">4/4 scored · 4/4 xG</span><p>Earlier season blocked by plan</p></div></article>`).join('')||'<p>No matches. Clear the search or change country.</p>'
+  }
+  input.oninput=country.onchange=filter
+  filter()
+}
+function health(){
+  app.innerHTML=heading('Data Health','PitchAPI · Coverage checked 11 Dec 2026 · Daily counts updated 22:10 UTC')+
+    `<div class="layout"><section class="panel"><h2>Both teams · 80 sampled matches</h2>
+    ${['Final score','Expected goals (xG)','Shots','Shots on target'].map(s=>meter(s,80)).join('')}${meter('Direct xGA key',0)}
+    <p>Opposing xG is a candidate for derived xGA. Historical pregame timestamps remain unverified. BTTS prices are outside the provider contract.</p></section>
+    <aside class="panel"><h2>Season access</h2>
+    ${[['Leagues mapped','20 / 20'],['Accessible','40 / 60'],['Plan blocked','20 / 60'],['Finished','9,187 / 9,197']].map(([k,v])=>`<div class="stat">${k}<strong>${v}</strong></div>`).join('')}
+    <p>Two finished matches per accessible league-season, sorted by identifier. Sample completeness cannot establish full coverage.</p>
+    <p><a href="https://github.com/cemeldemir/football-goal-analytics/blob/28f5b76/docs/Data%20Availability%20Matrix.md">Review the full matrix ↗</a></p></aside></div>`
+}
+function lab(){
+  app.innerHTML=heading('Model Lab','Research plan · No models trained or predictions available')+
+    '<div class="grid">'+[['Poisson','Baseline goal rates'],['Dixon-Coles','Low-score dependence'],['xG','Prior-match chance quality'],['Logistic Regression','Both teams scoring'],['Gradient Boosting','Nonlinear interactions']].map(([n,d])=>`<article><div><h2>${n}</h2><p>${d}</p><span class="tag">Planned</span></div></article>`).join('')+'</div><div class="row"><p>Next gate · Validate pregame feature availability and chronological evaluation before training.</p></div>'
+}
+function show(i){
+  tabs.forEach((t,j)=>t.setAttribute('aria-current',String(i===j)))
+  ;[game,explorer,health,lab][i]()
+}
+tabs.forEach((t,i)=>t.onclick=()=>show(i))
+show(0)
