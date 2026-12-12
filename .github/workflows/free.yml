@@ -1,0 +1,20 @@
+name: FGA-015 single Free study
+on:
+  push:
+    branches: [sprint1/target-1212]
+permissions:
+  contents: read
+jobs:
+  sample:
+    if: github.repository_id == '1493226102' && github.actor_id == '65430877' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1f0486c3819e3b1809e0ee5f90d672c5e35e7065
+          persist-credentials: false
+      - run: test "$(git rev-parse HEAD)" = "1f0486c3819e3b1809e0ee5f90d672c5e35e7065"
+      - run: python3 -I -B -u odds_probe.py
+        env:
+          FGA_API_FOOTBALL_KEY: ${{ secrets.FGA_API_FOOTBALL_KEY }}
