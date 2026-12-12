@@ -52,12 +52,26 @@ class Budget:
         self.ceiling=41
 
     def check(self, headers):
-        limit, left, reset=(int(headers['X-Quota-'+k]) for k in ('Limit','Remaining','Reset'))
-        now=parsedate_to_datetime(headers['Date']).astimezone(UTC)
+        values=[]
+        for k in ('Limit','Remaining','Reset'):
+            field=headers.get('X-Quota-'+k)
+            if field is None or not field.isascii() or not field.isdigit():
+                print('Quota field',k,'missing' if field is None else 'noninteger')
+                raise ValueError
+            values.append(int(field))
+        limit,left,reset=values
+        try:
+            now=parsedate_to_datetime(headers['Date']).astimezone(UTC)
+        except (ValueError,TypeError,KeyError,AttributeError):
+            print('Invalid server date')
+            raise ValueError from None
         midnight=TODAY+timedelta(days=1)
-        if not (limit==15000 and 0<=left<limit and now.date()==TODAY.date() and
-                0<reset<=86400 and abs((midnight-now).total_seconds()-reset)<90 and
-                (self.remaining is None or left<self.remaining)):
+        conditions={'plan':limit==15000,'balance':0<=left<limit,
+                    'day':now.date()==TODAY.date(),'countdown':0<reset<=86400,
+                    'reset':abs((midnight-now).total_seconds()-reset)<90,
+                    'monotonic':self.remaining is None or left<self.remaining}
+        if not all(conditions.values()):
+            print('Inconsistent quota',*[k for k,v in conditions.items() if not v])
             raise ValueError
         self.remaining=left
         if self.calls==1:

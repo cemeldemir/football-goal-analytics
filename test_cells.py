@@ -4,6 +4,11 @@ from unittest.mock import patch
 
 
 class Cells(unittest.TestCase):
+    def setUp(self):
+        printer=patch('builtins.print')
+        printer.start()
+        self.addCleanup(printer.stop)
+
     headers={'Date':'Sat, 12 Dec 2026 10:00:00 GMT','X-Quota-Reset':'50400',
              'X-Quota-Remaining':'14900','X-Quota-Limit':'15000'}
     def test_budget(self):
@@ -12,7 +17,7 @@ class Cells(unittest.TestCase):
         for k,v in [('Reset','80000'),('Remaining','14900'),('Remaining','1500'),('Limit','0')]:
             with self.assertRaises(ValueError):
                 b.check({**self.headers,'X-Quota-'+k:v})
-        with self.assertRaises(KeyError):
+        with self.assertRaises(ValueError):
             b.check({})
         b.calls=41
         with self.assertRaises(ValueError):

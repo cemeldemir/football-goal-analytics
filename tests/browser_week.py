@@ -52,6 +52,16 @@ def run():
             page.get_by_label('Next day').click()
             page.get_by_label('11 December').click()
             assert page.get_by_label('Next day').is_disabled()
+            page.get_by_role('button',name='Upcoming',exact=True).press('Enter')
+            for d in range(12,20):
+                page.get_by_label(f'{d} December').click()
+                assert 'Schedule unverified' in page.inner_text('main')
+                assert page.locator('.fixture').count()==0
+                fit()
+            assert page.evaluate("timeInTurkey('2026-12-12T21:30:00Z')").startswith('13 Dec, 00:30')
+            page.locator('select').select_option('1')
+            page.get_by_role('button',name='Results',exact=True).click()
+            check([r for r in rows if r[0]=='2026-12-11' and r[1]==1])
             page.locator('#health').click()
             assert '191 finished' in page.inner_text('main')
             fit()

@@ -31,8 +31,10 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 |---|---|---|
 | FGA-009 · Identity and writer | Complete | Pinned GitHub identity, authenticated import, endpoint closed |
 | FGA-010 · Initial UTC week | Complete | 191 unique finished matches. One committed receipt |
-| FGA-011 · UAT-001.1 score display | Published, owner review pending | Site v3. Both widths pass locally. Hosted check needs owner session |
-| FGA-012 · Historical coverage | Plan ready, import pending | See [budget and safeguards](docs/Sprint1.md). No additional seasons requested yet |
+| FGA-011 · UAT-001.1 | Complete | Owner verified v3, including 19 on Dec 11 and 61 on Dec 6 |
+| FGA-012 · History | Blocked | First catalogue attempt did not establish quota |
+| FGA-013 · Calendar | Partial | Private v4 controls published. Eight dates unverified |
+| FGA-014 · Statistics | Blocked | Six-detail probe awaits quota |
+| FGA-015 · BTTS sources | Discovery planned | Official docs reviewed. Rights, credential and coverage pending |
 
-Next step is owner verification of the 11 December results and the empty
-10 December filter. Follow with quota and history review before backfill.
+Next gate is approval for one diagnostic-only catalogue check. See [Sprint 1](docs/Sprint1.md).

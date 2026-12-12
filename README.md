@@ -37,3 +37,7 @@ empty database baseline above. The initial week was imported once. Its
 endpoint is closed. No schedules or live read API. The owner-only UAT
 uses a private snapshot. The public review directory deliberately has
 no match records. Never save the private build to this repository.
+
+The private v4 Upcoming view marks unverified dates explicitly. The
+historical intake stopped at the quota check. See [Sprint 1](docs/Sprint1.md#december-12-checkpoint)
+for test evidence and [BTTS source evaluation](docs/Odds.md) for the proposed coverage study.

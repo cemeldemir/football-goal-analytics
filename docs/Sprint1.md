@@ -124,7 +124,7 @@ The private browser suite requires the owner-only build and accepts its
 directory as the argument to tests/browser_week.py. Never run private
 packaging or browser validation in public CI.
 
-## FGA-012 · Next historical intake, planned only
+## FGA-012 · Original historical intake plan
 
 1. Confirm owner approval, the Free allowance and same-day consumption
    immediately before starting. Prior discovery returned 40 accessible
@@ -149,3 +149,73 @@ packaging or browser validation in public CI.
    The provider does not document BTTS odds. A separate licensed source
    with verified quote timestamps is required. Never infer pregame data
    from final outcomes. No schedule or purchase is part of this plan.
+
+## December 12 checkpoint
+
+### FGA-012 · Quota blocked
+
+[Run 48958749811](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48958749811)
+at ea5b7b4f512cdd9381727abbfbd3344df39985d5 failed after signed
+preflight returned 204. One catalogue attempt, no validated remaining
+balance or reset, no retry. Same-day consumption is unknown. The run
+does not distinguish transport failure from invalid quota metadata.
+Later diagnostics report field names or failed checks only. Do not infer
+a rate-limit response. A diagnostic-only request needs separate approval.
+
+Only migration 20261212093751 (cells) was applied. The filename reflects
+the recorded remote version. No earlier migration was reapplied remotely.
+The temporary function is closed (deny-only v2). Anonymous and invalid
+bearer probes returned 401. Read-only checks found 16 forced-RLS tables,
+no anonymous or authenticated client access and no advisor warnings or
+errors. Zero new receipts, schedules or stats. The baseline remains 191
+distinct finals across 5–11 December UTC, 307 teams and 20 leagues.
+No new fixtures or duplicates. All 40 target cells remain unverified this
+pass, including both Norwegian calendar years. No live overlap, correction,
+missing-score or retry evidence. The prior 9,187 is a discovery count only.
+
+Before another run review the exact UTC window, date lock and new SHA.
+Require the documented 15,000 limit, decreasing balance and reset seconds
+consistent with UTC midnight. Reserve 1,500. Stop on any HTTP error,
+pagination or uncertainty. History gets at most 41 requests including
+catalogue, no retries, 350 ms minimum spacing. Confirm Championship overlap
+before the other 39 single-transaction receipts. Reconcile receipt flags,
+unique provider IDs, final scores and UTC day/league totals before publishing.
+Do not replay the old ref or reuse an expired date lock.
+
+### FGA-013 · Owner-only calendar
+
+[PitchAPI schedule](https://pitchapi.dev/docs/schedule) defaults to played.
+Use GET /v1/date/{UTC-date}?status=upcoming for each day, not the mixed
+all feed. After history, require fresh headroom for eight calls above
+reserve. Keep nonfinal observations separate from results, with no scores
+or BTTS. Only project confirmed day receipts and scoped fixtures into the
+private build. Use UTC grouping and Europe/Istanbul for local kickoff dates.
+A zero requires a successful receipt. No schedule calls were made.
+
+Owner-only v4 source 9ce7fdba84dd6e24e5b921e5cfb7499914894eb3 retained
+the v3 results and counts unchanged. Anonymous root and assets returned
+401 before and after publication. Hosted browser required login. Owner
+verified v3, signed-in v4 still pending. Local private build passed
+tests/browser_week.py at 390 and 1440 px, 191 scores, 147 date/league
+selections per width, eight unverified upcoming dates, TSİ rollover and
+overflow checks. Future rows could not be verified against live data.
+
+Local checks passed with 12 Python unit tests, npm test (signed identity
+and payload scope), Deno type checking and tests/postgres.sh on disposable
+PostgreSQL 17.12 including replay, overlap, correction protection, schedule
+validation and permissions. Local tests do not establish provider access.
+
+### FGA-014 · Statistics sample pending
+
+After history and calendar, budget six additional detail calls above
+reserve. Select one deterministic fixture per season for England Premier
+League, Italy Serie B and Norway Eliteserien. Report paired xG, direct
+xGA, shots and shots on target against actual responses, preserving zero
+and null. No new sample ran. Compare with earlier discovery before deciding
+whether to expand. Estimate calls from distinct missing details and measured
+pagination, split by daily headroom and never use final stats as pregame
+observations. No bulk detail import.
+
+### FGA-015 · Odds
+
+[Source and matching study](Odds.md). No keys created or odds requests made.
