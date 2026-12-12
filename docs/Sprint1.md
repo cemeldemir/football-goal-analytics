@@ -1,0 +1,151 @@
+# Sprint 1 · Football data preparation
+
+## FGA-009 and FGA-010 · Verified first import
+
+The owner authorized a manual import of finished fixtures from 5 through
+11 December 2026, using UTC kickoff dates. The private football project
+was verified by immutable ref, name, region and healthy status before use.
+Migration 20261212091651 (week) extends 20261212062305 with a private
+receipt table, a restricted role and a transaction function.
+Do not replay either migration. The project contains no public result API.
+
+- [First attempt](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48956847317)
+  passed signed authentication but returned 503. Zero rows and receipts
+  persisted. A disposable Postgres.js test reproduced double JSON encoding.
+  Explicit text then JSONB conversion preserved the object. The new signed
+  preflight also checked the transaction role, binding and execute grant.
+- [Successful retry](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48957051503)
+  on d962b894879043c281179e0b5deaa66a9db37c05 returned 204 then 201.
+  Each attempt used one catalogue and 20 league-season requests, capped
+  at 21. The accepted batch was observed 12 December at 09:20:01 UTC.
+  This is collection time, not pregame availability.
+- The [read-only audit](../tests/week_audit.sql) confirmed 191 distinct
+  finished fixtures, 20 leagues, 307 team records in the project, one
+  successful receipt and no invalid dates, scores or BTTS labels. All
+  fixtures join the same run. No individual data was committed here.
+  No stats, odds or predictions were imported.
+
+| UTC date | Finished | KG VAR | KG YOK |
+|---|---:|---:|---:|
+| 5 Dec | 75 | 48 | 27 |
+| 6 Dec | 61 | 34 | 27 |
+| 7 Dec | 10 | 7 | 3 |
+| 8 Dec | 13 | 8 | 5 |
+| 9 Dec | 13 | 4 | 9 |
+| 10 Dec | 0 | 0 | 0 |
+| 11 Dec | 19 | 13 | 6 |
+| Total | 191 | 114 | 77 |
+
+The 18 previously displayed on 11 December came from an earlier provider-date
+aggregate. Both the time and date basis changed. The exact cause of the
+difference was not established.
+
+### Authentication and shutdown
+
+The operator explicitly created the reviewed run ref once. No PR trigger,
+schedule, generic dispatch, write token or persistent runner credential.
+GitHub issued a short-lived OIDC token for the exact endpoint plus SHA-256
+of the request. The handler checked the GitHub JWKS, RS256, issuer, exact
+audience, token timing, owner and repo IDs, actor, hosted runner, event,
+first attempt, ref, workflow path and both commit claims. The deployed pin
+was the complete immutable SHA above. The source default is disabled.
+This enforced the reviewed revision independently of mutable branch names.
+GitHub branch protection settings were not modified.
+
+Only the submit step received the existing provider key. HTTPS requests
+do not follow redirects. The signed empty probe could not write. A signed
+submission had to pass size, scope, ID, team, final status, date, score
+and count checks. Database receipts uniquely bind token and run. Duplicate
+tokens fail, and a fresh valid run may reuse identical source rows without
+duplicating fixtures. Conflicting records cause atomic rollback. Unknown
+or ambiguous mapping fails closed. Zero goals are valid. KG VAR is true
+only for two positive final scores.
+
+The Edge function used its built-in server DB connection. The transaction
+switched to NOLOGIN, NOBYPASSRLS fga_import with provider-scoped SELECT
+and INSERT only on seven relevant tables. No additional stored credentials.
+No browser DB access. All 14 tables force RLS. Anonymous, authenticated
+and service roles had no effective table access in these schemas. Zero
+warning-or-higher issues reported at review. Anonymous and invalid requests
+returned 401 before import. After success the function was replaced with
+[deny-only code](../supabase/functions/fga-week/closed.ts), version 3 with
+platform JWT verification enabled. Both checks again returned 401.
+The role has no direct login. Future imports require new reviewed code,
+authorization and an explicit pinned deployment.
+
+[Supabase authentication](https://supabase.com/docs/guides/functions/auth)
+· [Server connection](https://supabase.com/docs/guides/functions/connect-to-postgres)
+· [RLS](https://supabase.com/docs/guides/database/postgres/row-level-security)
+· [GitHub OIDC](https://docs.github.com/en/actions/reference/security/oidc)
+· [Provider terms](https://pitchapi.dev/terms)
+
+## FGA-011 · Owner-only snapshot
+
+Site version 3 was published against the same private source repository.
+Private source revision faf2c9399710bed06732ae6857469110b604aee2 matched the
+saved version. The service-reported archive hash differed from the local
+tar digest, so hosted byte equality is unconfirmed. The sign-in screen
+blocked authenticated browser inspection. Owner acceptance remains open.
+
+The owner connector read only the successful batch from the football DB.
+The private packaging step checked fixture ID uniqueness, country and
+competition mapping, final pairs and generated labels. The build retained
+only UTC date, league index, team names and scores. KG labels and all day
+totals are derived in the browser. Earlier discovery aggregates are
+separately labeled. No stored secrets or raw payloads. Anonymous checks
+before and after publication returned 401 for the source repository,
+root and all five static files. The audience contained only the owner.
+
+Local Chromium tests rendered the actual private distribution at 390×950
+and 1440×950. At each size all seven dates times 21 selections (all
+leagues plus each league) matched every expected name, score, league,
+label and subtotal. Checks included keyboard dates, empty states, search,
+Data Health, Model Lab, page errors and horizontal overflow. The tests
+run offline with no screenshots or row logs.
+
+### Test commands
+
+Use Node 24, Python 3.12, Docker and a local Chromium with Playwright.
+From the repo root run these on a clean checkout.
+
+```sh
+npm ci --ignore-scripts
+npm test
+python3 -B -m unittest
+bash tests/postgres.sh
+bash tests/client.sh
+```
+
+Nine Python tests, signed positive and negative OIDC cases, invalid
+payload cases, Deno type check and isolated PostgreSQL 17.12 suites passed.
+The SQL tests simulate conflicting retries, replay, UTC limits, BTTS,
+RLS and transaction rollback. No synthetic tests ran in the hosted DB.
+The private browser suite requires the owner-only build and accepts its
+directory as the argument to tests/browser_week.py. Never run private
+packaging or browser validation in public CI.
+
+## FGA-012 · Next historical intake, planned only
+
+1. Confirm owner approval, the Free allowance and same-day consumption
+   immediately before starting. Prior discovery returned 40 accessible
+   league-seasons. Request 2026/27 and 2025/26 using the provider's long
+   season labels, or 2026 and 2025 for Norway. Verify catalogue membership
+   and exact IDs again. The current year is partial.
+2. Start with one catalogue call. Read X-Quota-Remaining and reset headers
+   in memory. Stop if absent or inconsistent. Reserve at least 500 calls
+   or 10% of the daily allowance, whichever is larger. Spend at most 41
+   requests in the first pass, including catalogue, pagination and retries.
+   Move unfinished cells to the next approved batch. Stop on 403 or 429.
+   Stay below 4 requests/second and honor stricter provider headers.
+3. Review a replacement window validator and per-cell transaction first.
+   Do not relax the existing pinned week. Verify a single cell, then expand
+   using separate receipts. Compare overlaps with these 191. Quarantine
+   corrections, unresolved identities and missing scores. Reconcile by UTC
+   day and competition. Keep historical imports out of the UAT bundle.
+4. Treat stats as a separate decision. The discovery baseline of 9,187
+   finished fixtures implies up to roughly that many extra detail calls
+   before pagination or retries. Sample first, cap each approved batch by
+   observed remaining budget and measure field coverage. Preserve nulls.
+   The provider does not document BTTS odds. A separate licensed source
+   with verified quote timestamps is required. Never infer pregame data
+   from final outcomes. No schedule or purchase is part of this plan.

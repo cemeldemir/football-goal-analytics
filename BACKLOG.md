@@ -23,7 +23,16 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 - FGA-008 · Private schema applied and audited. Architecture review pending.
 - [UAT-001 and UAT-001.1](https://github.com/cemeldemir/football-goal-analytics/pull/2)
   retain the history of the early FGA-005 and FGA-005.1 labels. The first
-  UI is private. Score delivery requires separate ingestion authorization.
+  UI is private. The initial week was authorized and delivered in Sprint 1.
 
-Next CRISP-DM phase is data preparation. Ingestion, analysis of missingness,
-chronological evaluation, user acceptance and release remain separate gates.
+## Sprint 1 · Data Foundation · CRISP-DM data preparation
+
+| Task | State | Acceptance |
+|---|---|---|
+| FGA-009 · Identity and writer | Complete | Pinned GitHub identity, authenticated import, endpoint closed |
+| FGA-010 · Initial UTC week | Complete | 191 unique finished matches. One committed receipt |
+| FGA-011 · UAT-001.1 score display | Published, owner review pending | Site v3. Both widths pass locally. Hosted check needs owner session |
+| FGA-012 · Historical coverage | Plan ready, import pending | See [budget and safeguards](docs/Sprint1.md). No additional seasons requested yet |
+
+Next step is owner verification of the 11 December results and the empty
+10 December filter. Follow with quota and history review before backfill.

@@ -29,3 +29,11 @@ Run `bash tests/postgres.sh` for an isolated Docker regression test. The
 football project already has this migration. Never replay it there.
 The [UAT work](https://github.com/cemeldemir/football-goal-analytics/pull/2)
 remains separate and has no database access.
+
+## Sprint 1 · Data Foundation
+
+[Delivery evidence and current restrictions](docs/Sprint1.md) supersede the
+empty database baseline above. The initial week was imported once. Its
+endpoint is closed. No schedules or live read API. The owner-only UAT
+uses a private snapshot. The public review directory deliberately has
+no match records. Never save the private build to this repository.
