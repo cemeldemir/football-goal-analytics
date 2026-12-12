@@ -228,3 +228,110 @@ attempts across studies. No rate-limit denial established. An earlier
 date-only result does not prove explicit season entitlement. No workaround,
 new quotes, odds writes or publication. Current scoped coverage and
 [licensing](https://www.api-football.com/terms) remain unresolved.
+
+## Stratified reconciliation · 12 December 2026
+
+FGA-014 completed the expanded sample, FGA-012 has open coverage issues
+and FGA-015 remains on hold. Owner independently verified signed-in v6,
+including a single reviewed card and venue form with partial samples.
+No new Site release or historical score intake in this pass.
+
+### FGA-014 · Coverage and provenance
+
+[One-time job 48970951472](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48970951472)
+ran revision 0cddad0cbc2f9cbdf75dad73bf72eb234a3b9b5f. Migration
+20261212115100 added the private strata ledger and restricted writer.
+The [one-use manifest query](../tests/strata_manifest.sql) required
+9,182 eligible fixtures, zero prior strata jobs, no existing stats or
+six-match scope overlap and 40 distinct cells. Selection was the lower
+median by kickoff and fixture ID within each cell, without using outcomes.
+The immutable runner pins the ordered identity digest and checks each
+returned match ID and both team IDs. Source data never entered GitHub
+logs or artifacts. Only a signed job could read the selection or submit
+one atomic receipt. Endpoint fga-strata v2 is closed, JWT enforced.
+Anonymous and invalid bearer checks returned 401 before and after.
+
+| Full-match metric | New paired fixtures | Missing | Incomplete | Conflicting |
+|---|---:|---:|---:|---:|
+| xG | 39 | 1 | 0 | 0 |
+| Shots | 40 | 0 | 0 | 0 |
+| On target | 40 | 0 | 0 | 0 |
+| Direct xGA | 0 | 40 | 0 | 0 |
+
+Private flags P/M/I/C describe paired, missing, incomplete and conflict
+in column order above. All 40 responses repeated at least one field.
+Accept repeated pairs only on numeric agreement. The Czech 1. Liga
+2026/27 sample retained null xG and xGA for both sides. Other xGA
+values derive exclusively from opposing xG. The 40 observations span
+11:52:39–11:53:02 UTC on 12 December, strictly after kickoff. They are
+postgame research data. Never treat them as available for the match
+being predicted. Historical backtests require evidence of feature
+availability before each prediction cutoff.
+
+[Receipt checks](../tests/strata_reconcile.sql) verified 40 matched
+fixtures and 80 sides, full shot ordering, opposite xG and timestamps.
+Together with the pilot the DB has 46 fixtures, 92 sides, 90 xG values
+and 90 derived xGA values. One sample per cell does not establish league
+coverage. Twenty-five Python tests passed locally and in CI. Local
+Postgres 17.12 passed rollback, foreign-scope, replay, null, zero,
+shot consistency and grant checks. Signed token and payload checks and
+Deno type check passed. All 21 private tables force RLS with no anon or
+authenticated table grants.
+
+The first of 40 detail requests confirmed 14,847 remaining from 15,000
+and a 47,240-second countdown. Last reported 14,808. No retries.
+The earlier of reported reset and UTC midnight governed. No future
+credits assumed. The nominal balance above reserve was 13,308.
+
+**Proposal for review only.** 9,142 remaining finals before further
+quality exclusions. Freeze a fresh, non-overlapping 100-fixture manifest
+after excluding disputed times, administrative outcomes and unresolved
+identities. Take two per eligible cell and distribute 20 extra slots by
+unsampled volume with a documented tie-break. Keep a new disabled-by-default
+writer and signed scope, small atomic receipts, duplicate rejection,
+a fresh server quota check inside the cap and the 1,500 reserve. Stop
+on ambiguous identity, quota drift, stale clocks, errors or denials.
+Reconcile observed, paired, missing, incomplete and conflict denominators
+by cell and side, repeated fields, shot bounds, timestamps, source and
+run before further expansion. No such batch was started.
+
+### FGA-012 · Exact Norway set comparison
+
+The [official results](https://www.eliteserien.no/resultater) marked 232
+distinct match IDs played through 6 December. [Audit](../research/norway.py)
+compared the transient source with a [private query](../research/norway.sql).
+It parsed Europe/Oslo times into UTC, checked both displayed final score
+representations and required one-to-one ordered pairs. All 16 team
+crosswalks had at least 19 independent unique kickoff, score and role
+anchors with zero contradictory mappings. All 192 stored pairs mapped
+to official entries and scores agreed for all 192. Two provider kickoffs
+were later by 35 and 120 minutes. Flag these for review before time-sensitive
+modeling. No source timestamps were overwritten.
+
+The exact set difference contains 40 distinct played match IDs, 27 in
+July and 13 in August. Rounds 2, 11, 13, 14, 15, 16 and 17 contributed
+1, 1, 8, 8, 7, 8 and 7 respectively. No simultaneous club assignments
+within this set. SHA-256 of newline-joined lexically sorted official IDs
+without a trailing newline is
+`60573a75e1f91c0ca2cc8c097ff2e144bf026ae57d5dbc466c1a0b84297769c3`.
+This fingerprint identifies the set without distributing the rows.
+The result establishes absence from the stored extract. No new provider
+lookup was made for these fixtures.
+
+The [league terms](https://www.eliteserien.no/vilkar-og-betingelser)
+restrict copying, retention and redistribution. No permanent official
+fixture list, score import or alias write. Do not archive the page.
+After rights clearance only, review each official ID and match link,
+club identity, round, final status, score, UTC kickoff, source publication
+time if known and capture time. Use a separate provider namespace,
+source-specific unique ID, evidence and rights scope. Anti-join against
+canonical fixtures before insertion and whenever PitchAPI later fills a
+gap. Quarantine any mismatch, never manufacture a PitchAPI identity.
+The three earlier played gaps remain separate. The two administrative
+cases stay excluded from 90-minute training and grading. No repeated lookup.
+
+[Other league screen](../tests/season_signal.sql) reconfirmed 17/20 prior
+seasons with all ordered pair slots and the five earlier gaps. Only Norway
+had a current internal gap of at least 21 days (76 days). All 20 had a
+final within 14 days of 12 December. Breaks, split rounds and future games
+limit these signals. No claim of complete real-world coverage.

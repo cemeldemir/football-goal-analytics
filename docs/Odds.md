@@ -108,3 +108,48 @@ pairing. No account details, odds rows, artifacts or DB writes retained.
 Post-run tests cover split bookmakers, missing or nondecreasing balances,
 reserve, 403/429 and HTTP 200 plan errors. Future failures report only the
 failed check names. No further provider call was made.
+
+## FGA-015 · Conditional portfolio, 12 December
+
+Documentation only. No account, credentials, quote requests, storage or
+purchase. API-Football Free remains stopped after the explicit season
+restriction in [run 48968054747](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48968054747).
+[Terms](https://www.api-football.com/terms) prohibit resale and do not
+confer publication rights. An upgrade would still need written rights
+review and explicit owner approval.
+
+| Candidate | Public listing signal | Constraint and next question |
+|---|---|---|
+| [PropLine](https://prop-line.com/soccer-odds-api) | 15/20, excluding Ligue 2, Denmark, Austria, Poland and Czechia | 1,000 requests/day. The soccer guide lists both_teams_to_score on event odds. Establish that an independent football entitlement is permitted first. |
+| [Dino](https://dino.markets/odds/) | Earlier shortlist 11/20. Current page source links all 20 targeted league pages, including Denmark, Poland and Czechia | [2,500 credits/month](https://dino.markets/pricing/), current prices cost one credit per priced fixture returned, up to 100 per call. Event discovery can also consume credits. Verify the exact full-time BTTS market before considering as a source. |
+| [The Odds API](https://the-odds-api.com/sports-odds-data/sports-apis.html) | 19/20, excluding Czechia | [500 monthly free credits](https://the-odds-api.com/). Event-level [btts](https://the-odds-api.com/sports-odds-data/betting-markets.html) priced by region and market. Suitable for a small comparison only. |
+
+The original Dino count is an earlier shortlist. The current catalogue
+includes league-page paths for epl, championship, bundesliga, 2-bundesliga,
+la-liga, la-liga-2, ligue-1, ligue-2, serie-a, serie-b, eredivisie,
+belgian-pro-league, primeira-liga, turkey-super-lig, danish-superliga,
+eliteserien, austrian-bundesliga, swiss-super-league, ekstraklasa and
+czech-first-league. A route may exist for
+an inactive league. No measured quote denominator for any candidate.
+
+[PropLine terms](https://prop-line.com/terms) allow internal use subject
+to restrictions on bulk redistribution, history and sharing. Treat the
+key and sports budget as shared at account level. No other project's
+credentials or quota, and no duplicate registration. [Dino terms](https://dino.markets/terms/)
+describe own-record use and display but restrict raw and derived feeds
+and datasets. [The Odds API terms](https://the-odds-api.com/terms-and-conditions.html)
+also restrict redistribution. Confirm exact snapshot retention, historical
+analysis, display, attribution, geography and permitted research uses
+before any provider is enabled.
+
+If the owner chooses free research, establish a permitted football-only
+source, check market definitions, then test the smallest licensed sample
+against frozen canonical fixtures. Prioritize the five PropLine gaps for
+Dino if it supports full-time BTTS. Use The Odds API only as a selective
+cross-check within a measured monthly budget. If PropLine cannot be used
+independently, omit it. For a paid option, obtain a written season and
+market entitlement plus permitted use before considering cost. No provider
+should be ranked from catalogue counts alone. Require both sides at one
+bookmaker and timestamp, an unambiguous ordered fixture match, capture
+before kickoff and prediction cutoff, explicit unsupported or missing
+states, bookmaker counts and denominators for each league. No imputed odds.

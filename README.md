@@ -41,3 +41,7 @@ no match records. Never save the private build to this repository.
 Private v6 groups 226 calendar observations into 224 fixtures and shows
 venue form. [Current evidence](docs/Sprint1Checkpoint.md#private-v6-and-sample-reconciliation)
 supersedes earlier status reports. No predictions or odds are published.
+
+[Expanded 40-cell sample and Norway audit](docs/Sprint1Checkpoint.md#stratified-reconciliation--12-december-2026)
+and [conditional odds portfolio](docs/Odds.md#fga-015--conditional-portfolio-12-december)
+record the latest review. Bulk intake remains off.
