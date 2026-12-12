@@ -85,3 +85,26 @@ The local empty-state and control suite passed at 390 and 1440 pixels.
 No signed-in hosted score display was tested. FGA-007 is now verified and
 [FGA-008](https://github.com/cemeldemir/football-goal-analytics/pull/3)
 created empty private schemas. Neither task grants ingestion or UI access.
+
+### UAT-001.1 · One-time encrypted transfer attempt, 12 December 2026
+
+[Owner-only runner job trigger](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48942192522)
+on temporary branch commit e552d05 repeated the 21-request check for
+5–11 December UTC. It confirmed 191 normalized fixtures, including
+19 on 11 December, with 114 KG VAR and 77 KG YOK across the week.
+These are runner counts only. The workflow encrypted the normalized
+subset to an ephemeral GnuPG public recipient before upload. One
+ciphertext artifact was created with one-day retention.
+
+The GitHub artifact API listed the archive. Its redirected download
+returned Forbidden. No archive was obtained or decrypted. No recipient
+validation, new hosted rows or new rendering tests occurred. The temporary
+recipient key directory and one-time workflow branch were removed.
+Version 2 remains the earlier aggregate snapshot. Do not substitute
+the newer total into that older breakdown.
+
+Future option, subject to separate approval: a football-only HTTPS
+endpoint verifying short-lived runner identity and immutable workflow
+claims, accepting only schema-checked normalized records with replay
+protection. Expose a minimal owner-authenticated read projection.
+Keep tokens and bodies out of logs. No implementation or import here.
