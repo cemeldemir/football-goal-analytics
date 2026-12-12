@@ -77,3 +77,50 @@ Do not retry this study. A targeted league/market strategy, accounting of
 actual status and conservative local budget, and sample validation with
 future pre-match data are next. The transient workflow was removed after
 completion. There is no recurring run.
+
+## 14:11 TSİ — independent source coverage and identity review
+Read-only tests of a league-scoped, evidence-backed alias projection show
+that one Serie B club's provider IDs divide 16 completed current-season
+matches into 11 and 5. Canonicalizing those two IDs without changing raw
+records yields all 9,188 distinct historical matchup groups and 224
+upcoming matchup groups (226 raw rows, two excess duplicate rows). No
+canonical self-matches or score conflicts. The canonical projection must
+store reviewed provider aliases with league and valid dates, source URL,
+review timestamp; use exact identifiers privately, not fuzzy merges.
+Group by league/season/UTC kickoff/ordered canonical teams, preserve every
+source ID and count; with conflicting score or ambiguous schedule park the
+whole group. For reviewed duplicate upcoming groups show one matchup,
+preserve both IDs for provenance, never silently delete. Version and freeze
+the identity map before modeling. This is a read-only proof, not yet an
+applied DB view or updated UAT.
+
+### Completed-season coverage
+For the 20 preceding seasons, audit distinct ordered home-away pair slots
+against each roster's round-robin expectation; additional playoff or split
+round meetings are not duplicates. 17 leagues had all expected pair slots.
+Three leagues had five missing slots in total: Denmark 2, France Ligue 2
+2, Norway 1. This is a coverage signal, not automatic permission to insert.
+Authoritative sources establish three played matches and two interrupted/
+administratively settled contests. The latter should be accounted for
+separately and excluded from standard 90-minute training and BTTS grading.
+Use source-specific fixture identity and verified kickoff/score, distinguish
+publication and capture time, do not manufacture provider IDs or scores
+and do not present administrative scores as played events.
+
+Evidence for the three played matches:
+- [Norwegian league official match](https://www.eliteserien.no/import/tournament/eliteserien-2025/season/fotballsesongen-2025/match/round-29-valerenga-x-kristiansund).
+- [Danish club official report](https://brondby.com/nyheder/herrer/2025/juli/sejr-i-saesonpremieren-mod-silkeborg-if).
+- [Danish club official match](https://fck.dk/en/kamp/08-02-26/fc-midtjylland-fc-kobenhavn).
+
+Evidence for two interrupted/administratively resolved cases:
+- [LFP 22 Dec 2025 disciplinary ruling](https://www.lfp.fr/article/commission-de-discipline-les-decisions-du-22-decembre-2025).
+- [LFP 13 May 2026 ruling](https://www.lfp.fr/article/commission-de-discipline-les-decisions-du-13-mai-2026).
+
+Next: reconcile against source league-season endpoint and reason flags,
+try exact documented match lookup for the three played fixtures within
+budget. If unavailable, use separately attributable authoritative
+source data with rights and identity verified, or explicit coverage gap.
+Do not classify the 9,188 raw score rows as complete real-world history.
+The current Norwegian season also warrants a separate cutoff-based
+official calendar coverage comparison. No new API calls or production
+writes during this independent review.
