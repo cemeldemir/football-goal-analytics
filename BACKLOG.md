@@ -14,3 +14,16 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 | FGA-004.8 Quality | Partial | Expand sample, investigate 10 excluded rows and as-of history |
 | FGA-004.9 Matrix | Ready for review | Check denominators independently |
 | FGA-004.10 Source | Decision pending | Conditional research use only, no model approval |
+
+## Roadmap continuity
+
+- FGA-005 · API cost analysis pending. Free entitlements need monitoring.
+- FGA-006 · GitHub setup evidenced by isolated branches, Actions and draft PRs.
+- FGA-007 · Independent football project provisioned by owner and verified.
+- FGA-008 · Private schema applied and audited. Architecture review pending.
+- [UAT-001 and UAT-001.1](https://github.com/cemeldemir/football-goal-analytics/pull/2)
+  retain the history of the early FGA-005 and FGA-005.1 labels. The first
+  UI is private. Score delivery requires separate ingestion authorization.
+
+Next CRISP-DM phase is data preparation. Ingestion, analysis of missingness,
+chronological evaluation, user acceptance and release remain separate gates.
