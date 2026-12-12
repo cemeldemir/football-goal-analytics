@@ -22,10 +22,19 @@ def require(ok, reason):
         raise ValueError(reason)
 
 
+def conservative_balance(previous, reported):
+    """Never infer extra credits from an observed one-request header discrepancy."""
+    require(type(previous) is int and type(reported) is int and
+            25 <= reported <= 100 and reported <= previous + 1, 'daily quota')
+    remaining = min(previous - 1, reported)
+    require(remaining >= 25, 'budget')
+    return remaining
+
+
 def get(path, **args):
     global calls,left,stage
     stage=path
-    require(calls<25 and (left is None or left>25),'budget')
+    require(calls<18 and (left is None or left>25),'budget')
     if calls:
         time.sleep(9)
     require(datetime.now(timezone.utc).date().isoformat()=='2026-12-12','date')
@@ -51,22 +60,25 @@ def get(path, **args):
     balance=r.getheader('x-ratelimit-requests-remaining')
     minute=r.getheader('x-ratelimit-limit')
     available=r.getheader('x-ratelimit-remaining')
+    print('AF daily limit remaining minute limit remaining',
+          *[int(v) if v and re.fullmatch('[0-9]{1,5}',v) else 'absent' if v is None else 'invalid'
+            for v in (limit,balance,minute,available)])
     if path=='status':
         s=result['subscription']
         q=result['requests']
         require(s['active'] is True and s['plan']=='Free' and q['limit_day']==100,'plan')
         left=100-q['current']
-        require(25<=left<=100,'budget')
+        require(25<=left<=95,'budget')
         print('AF active Free 100 remaining',left)
         require((limit,balance) in [(None,None),('100',str(left))],'status quota')
     else:
         checks={'limit':limit=='100','balance-format':bool(balance and balance.isascii() and balance.isdigit())}
         if checks['balance-format']:
-            checks.update(reserve=int(balance)>=25,decrease=int(balance)<left)
+            checks.update(reserve=int(balance)>=25,small_discrepancy=int(balance)<=left+1)
         if not all(checks.values()):
             print('AF daily check failed',*[k for k,v in checks.items() if not v])
             raise ValueError('daily quota')
-        left=int(balance)
+        left=conservative_balance(left,int(balance))
     if (minute,available)!=(None,None):
         require(int(minute)>=8 and 0<int(available)<=int(minute),'minute quota')
     if path!='status':
@@ -83,30 +95,9 @@ def paired(book,market):
 
 def run():
     get('status')
-    bets,n=get('odds/bets')
-    require(n==1,'paging')
-    market,=[b['id'] for b in bets if b['name']=='Both Teams Score']
-    require(type(market)==int,'market')
-    print('AF BTTS id',market)
-    catalog,n=get('leagues')
-    require(n==1,'paging')
-    ids={}
-    flags=0
-    for i,(country,league) in enumerate(names):
-        found=[r for r in catalog if r['country']['name']==country and
-               r['league']['name'] in league.split('|') and r['league']['type']=='League']
-        if len(found)!=1:
-            print('AF unresolved index',i)
-            continue
-        r=found[0]
-        seasons=[s for s in r['seasons'] if s['year']==2026]
-        lid=r['league']['id']
-        require(type(lid)==int and lid not in ids,'mapping')
-        ids[lid]=i
-        flags+=int(bool(seasons and seasons[0]['coverage'].get('odds')))
-        print('AF mapped index id season',i,lid,len(seasons))
-    print('AF mapped metadata',len(ids),flags)
-    require(len(ids)>0,'mapping')
+    # Confirmed on the same day in run 48962041086.
+    ids={v:i for i,v in enumerate([39,40,78,79,140,141,61,62,135,136,88,144,94,203,119,103,218,207,106,345])}
+    market=8
     days=['2026-12-12','2026-12-13']
     fixtures={}
     for day in days:
@@ -115,13 +106,14 @@ def run():
         matches={r['fixture']['id']:(r['league']['id'],r['fixture']['timestamp'])
                  for r in rows if r['league']['id'] in ids and r['league']['season']==2026
                  and r['fixture']['status']['short']=='NS' and r['fixture']['timestamp']>time.time()}
+        require(all(r['league']['season']==2026 for r in rows if r['league']['id'] in ids),'mapping')
         fixtures[day]=matches
         print('AF upcoming',day,len(matches),len({v[0] for v in matches.values()}))
     for day in days:
         seen=set()
         pairs=set()
         valid=set()
-        for page in range(1,10):
+        for page in range(1,9):
             rows,n=get('odds',date=day,bet=market,page=page)
             for r in rows:
                 f=r['fixture']
