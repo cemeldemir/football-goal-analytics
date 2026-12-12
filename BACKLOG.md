@@ -15,9 +15,22 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 | FGA-004.9 Matrix | Ready for review | Check denominators independently |
 | FGA-004.10 Source | Decision pending | Conditional research use only, no model approval |
 
-## FGA-005 · Dashboard UAT · In review
+## UAT-001 (formerly FGA-005) · Dashboard UAT · In review
 
 Separate UAT branch based on FGA-004. Game Center, League Explorer,
 Data Health and Model Lab implemented. Browser checks passed.
 Owner sign-in, user acceptance, and hosting remediation remain open.
 See [UAT evidence](docs/UAT.md). No release approval.
+
+### UAT-001.1 · Results (formerly FGA-005.1)
+
+[Draft PR #2](https://github.com/cemeldemir/football-goal-analytics/pull/2)
+retains the historical UAT references. Runner validation passed. Private
+transfer awaits FGA-007 and a separately authorized read path.
+
+### Original roadmap
+
+- FGA-005 · API cost analysis pending
+- FGA-006 · GitHub setup evidenced by branches, CI and draft PRs
+- FGA-007 · Independent Supabase project pending organization and owner provisioning
+- FGA-008 · Architecture and schema draft, no remote apply

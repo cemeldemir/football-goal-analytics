@@ -1,4 +1,4 @@
-# FGA-005 · Private UAT handoff
+# UAT-001 · Private UAT handoff (historical FGA-005, draft PR #2)
 
 **Acceptance pending.** Dashboard revision 265379b. No forecast, wagering,
 database or live refresh. English UI. Only aggregated counts appear.
@@ -47,3 +47,31 @@ Authenticated hosted rendering and owner acceptance remain open.
   all three URLs returned 503. Earlier public access cannot be excluded.
   Only the static aggregate UI was submitted. Leave the project paused.
   Resolve alias cleanup and verify target behavior before any redeployment.
+
+## UAT-001.1 · Results (historical FGA-005.1)
+
+[PR #2](https://github.com/cemeldemir/football-goal-analytics/pull/2) ·
+[Owner-run checks on ea8ab5d](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48940764473)
+
+[PitchAPI terms](https://pitchapi.dev/terms) checked 12 December 2026
+permit research and redistribution. The owner restricts results to private
+review. One catalogue and twenty season requests yielded 191 unique
+finished fixtures with named teams, UTC kickoff and integer final scores
+on 5–11 December UTC. 114 KG VAR and 77 KG YOK. December 11 contributed
+19 at recheck. The earlier aggregate snapshot counted 18 by provider
+date at 22:10 UTC. Different timestamps and grouping rules prevent a
+definitive explanation of the difference.
+
+Nine offline tests passed. Disposable runner Chrome verified both team
+names, league, final score and KG for 191 rows at each width (390 and
+1440), including separate zero-goal assertions. No match exports. The
+runner deletes its temporary browser files. The public workflow is the
+only process allowed to use the provider secret.
+
+The GitHub integration denied access to the repository secret-encryption
+public key (403). No authorized private delivery credential was available.
+The Site retains its original aggregate snapshot, with a results panel
+and explicit empty state. Zero individual rows delivered. Re-fetch after
+FGA-007 and approval of a private backend. Supply only UTC day, mapped
+league index, home and away names and scores to renderResults. Keep IDs
+and ingestion provenance server-side. No live refresh or release approval.

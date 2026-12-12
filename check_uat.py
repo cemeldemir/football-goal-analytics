@@ -17,6 +17,8 @@ with sync_playwright() as p:
               e.scrollWidth <= e.clientWidth+1 && e.offsetHeight < 2*parseFloat(getComputedStyle(e).lineHeight)+18)""")
         fit()
         assert page.locator('.hero strong').inner_text()=='18'
+        assert "league totals only" in page.locator("#results").inner_text()
+        assert page.locator(".fixture").count() == 0
         page.screenshot(path=f'../screen{width}.png')
         page.get_by_label("Previous day").press("Enter")
         assert page.locator('.hero strong').inner_text()=='0'

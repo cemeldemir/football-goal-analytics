@@ -22,7 +22,7 @@ owner's first push run on research/fga-004 that changes the CLI or workflow.
 Review both files before any such push. Documentation edits do not initiate discovery.
 No local key, raw response files, artifacts, schedules or deployment are required.
 
-## FGA-005 · Private dashboard review
+## UAT-001 (formerly FGA-005) · Private dashboard review
 
 Serve only the static directory with `python3 -m http.server 8844 --bind 127.0.0.1 --directory uat`.
 Open http://127.0.0.1:8844 locally. See [UAT checks](docs/UAT.md) for scope and limits.

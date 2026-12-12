@@ -18,7 +18,7 @@ function renderResults(rows, iso, league, count) {
     [a,b].every(n=>Number.isInteger(n) && n>=0 && n<=999))
   add(root,'h2','Match results')
   if (!matches.length) {
-    add(root,'p',count ? 'Only league totals are available. Verified team names and scores have not been transferred to this dashboard.' :
+    add(root,'p',count ? 'The 11 Dec, 22:10 UTC snapshot contains league totals only. Team names and final scores require a private connection.' :
       'No finished matches recorded for this selection.')
     return
   }

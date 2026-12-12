@@ -17,7 +17,7 @@ function game(){
   const total = active.reduce((s,l)=>s+l.days[day],0)
   const end = Math.max(0,Math.min(21,day-3))
   const arrow = (offset,label,icon)=>`<button class="arrow" aria-label="${label}" data-i="${day+offset}" ${day+offset<0||day+offset>27?'disabled':''}>${icon}</button>`
-  app.innerHTML = heading('Game Center','Finished matches · 14 Nov – 11 Dec 2026 · UTC',
+  app.innerHTML = heading('Game Center','Finished matches · 14 Nov – 11 Dec 2026 · Provider dates',
     `<select aria-label="League"><option value="-1">All leagues (20)</option>${leagues.map((l,i)=>`<option value="${i}" ${selected===i?'selected':''}>${l.name}</option>`).join('')}</select>`)+
     `<section class="hero" aria-live="polite">${pitch}<div class="eyebrow">${date(day,{weekday:'long',day:'numeric',month:'long'})}</div>
     <strong>${total}</strong><b>finished ${total===1?'match':'matches'}</b>
