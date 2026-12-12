@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from http.client import HTTPSConnection
 from urllib.parse import urlsplit, quote, urlencode
 from discovery import Client, TARGETS, pages, resolve, valid_id
-from discovery import metrics
+
 
 URL = 'https://heehctawxzhagzsuysyn.supabase.co/functions/v1/fga-cells'
 
@@ -49,9 +49,12 @@ class Budget:
     def __init__(self):
         self.calls=0
         self.remaining=None
-        self.ceiling=41
+        self.ceiling=39
+        self.boundary=TODAY+timedelta(days=1)
+        self.reported=None
+        self.previous=None
 
-    def check(self, headers):
+    def check(self, headers, clock=None):
         values=[]
         for k in ('Limit','Remaining','Reset'):
             field=headers.get('X-Quota-'+k)
@@ -66,13 +69,24 @@ class Budget:
             print('Invalid server date')
             raise ValueError from None
         midnight=TODAY+timedelta(days=1)
+        clock=clock or datetime.now(UTC)
+        reported=now+timedelta(seconds=reset)
+        delta=(reported-midnight).total_seconds()
         conditions={'plan':limit==15000,'balance':0<=left<limit,
-                    'day':now.date()==TODAY.date(),'countdown':0<reset<=86400,
-                    'reset':abs((midnight-now).total_seconds()-reset)<90,
-                    'monotonic':self.remaining is None or left<self.remaining}
+                    'day':now.date()==TODAY.date()==clock.date(),
+                    'fresh':abs((clock-now).total_seconds())<=30,
+                    'countdown':0<reset<=86400,
+                    'reset':abs(delta)<=2 or abs(delta-3599)<=2,
+                    'stable':self.reported is None or abs((reported-self.reported).total_seconds())<=2,
+                    'clock':self.previous is None or now>=self.previous,
+                    'window':max(clock,now)+timedelta(seconds=60)<min(self.boundary,reported),
+                    'monotonic':left<(14914 if self.remaining is None else self.remaining)}
         if not all(conditions.values()):
             print('Inconsistent quota',*[k for k,v in conditions.items() if not v])
             raise ValueError
+        self.boundary=min(self.boundary,reported)
+        self.reported=self.reported or reported
+        self.previous=now
         self.remaining=left
         if self.calls==1:
             print('ALLOWANCE',limit,left,limit-left,reset,flush=True)
@@ -80,7 +94,7 @@ class Budget:
             raise ValueError
 
     def get(self,path):
-        if self.calls>=self.ceiling or (self.remaining is not None and self.remaining<=1500):
+        if datetime.now(UTC)+timedelta(seconds=60)>=self.boundary or self.calls>=self.ceiling or (self.remaining is not None and self.remaining<=1500):
             raise ValueError
         self.calls+=1
         time.sleep(.35)
@@ -163,8 +177,17 @@ def run(budget):
     leagues=[[l['id'],l['country_code'].upper(),l['name']] for l in resolved]
     if len(set(l[0] for l in leagues))!=20:
         raise ValueError
-    sample=[]
-    for c in [1,0,*range(2,40)]:
+    for i in range(8):
+        day=(TODAY+timedelta(days=i)).date().isoformat()
+        data=budget.get('date/'+day+'?status=upcoming')['data']
+        if data['date']!=day or not isinstance(data['matches'],list):
+            raise ValueError
+        doc=prepare(data['matches'],leagues,40+i,datetime.now(UTC))
+        if any(not valid_id((r.get('league') or {}).get('id')) for r in data['matches']):
+            raise ValueError
+        send(doc,201)
+        print('DAY',i,len(doc['games']),*doc['flags'],flush=True)
+    for c in [1,0,*range(2,30)]:
         i=c%20
         lid=leagues[i][0]
         year=2026-c//20
@@ -178,28 +201,6 @@ def run(budget):
             raise ValueError
         send(doc,201)
         print('CELL',c,len(doc['games']),*doc['flags'],flush=True)
-        if i in (0,9,15):
-            sample.append(min(g[0] for g in doc['games']))
-    print('HISTORY',budget.calls,budget.remaining,flush=True)
-    if budget.remaining<1508:
-        return
-    budget.ceiling=49
-    for i in range(8):
-        day=(TODAY+timedelta(days=i)).date().isoformat()
-        data=budget.get('date/'+day+'?status=upcoming')['data']
-        if data['date']!=day or not isinstance(data['matches'],list):
-            raise ValueError
-        doc=prepare(data['matches'],leagues,40+i,datetime.now(UTC))
-        send(doc,201)
-        print('DAY',i,len(doc['games']),*doc['flags'],flush=True)
-    if budget.remaining<1506:
-        return
-    budget.ceiling=55
-    totals=[0]*6
-    for mid in sample:
-        m=metrics(budget.get('matches/'+mid+'/stats')['data'],mid)
-        totals=[a+b for a,b in zip(totals,m)]
-    print('STATS',len(sample),*totals)
 
 
 if __name__=='__main__':
@@ -207,7 +208,7 @@ if __name__=='__main__':
     try:
         if (os.environ['GITHUB_REPOSITORY'],os.environ['GITHUB_REF'],os.environ['GITHUB_EVENT_NAME'],
             os.environ['GITHUB_ACTOR'],os.environ['GITHUB_RUN_ATTEMPT']) != (
-            'cemeldemir/football-goal-analytics','refs/heads/sprint1/cells-once','push','cemeldemir','1'):
+            'cemeldemir/football-goal-analytics','refs/heads/sprint1/calendar-1212','push','cemeldemir','1'):
             raise ValueError
         if sys.argv[1:]==['--preflight']:
             send({},204)

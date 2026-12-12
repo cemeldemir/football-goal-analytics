@@ -13,13 +13,13 @@ class Cells(unittest.TestCase):
              'X-Quota-Remaining':'14900','X-Quota-Limit':'15000'}
     def test_budget(self):
         b=Budget()
-        b.check(self.headers)
+        b.check(self.headers,TODAY.replace(hour=10))
         for k,v in [('Reset','80000'),('Remaining','14900'),('Remaining','1500'),('Limit','0')]:
             with self.assertRaises(ValueError):
                 b.check({**self.headers,'X-Quota-'+k:v})
         with self.assertRaises(ValueError):
             b.check({})
-        b.calls=41
+        b.calls=39
         with self.assertRaises(ValueError):
             b.get('test')
 

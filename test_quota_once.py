@@ -12,13 +12,26 @@ class QuotaDiagnostic(unittest.TestCase):
                   'X-Quota-Reset': '53804'}
         budget = Budget()
         budget.calls = 1
-        with patch('builtins.print') as log, self.assertRaises(ValueError):
-            budget.check(fields)
-        log.assert_called_once_with('Inconsistent quota', 'reset')
-        self.assertIsNone(budget.remaining)
+        from cells import TODAY
+        from datetime import timedelta
+        now=TODAY.replace(hour=10,minute=3,second=15)
+        # Never count the previous diagnostic balance as a new decrement.
+        with patch('builtins.print'), self.assertRaises(ValueError):
+            budget.check(fields,now)
+        fields['X-Quota-Remaining']='14913'
         with patch('builtins.print'):
-            budget.check({**fields, 'X-Quota-Reset': '50205'})
-        self.assertEqual(budget.remaining, 14914)
+            budget.check(fields,now)
+            self.assertEqual(budget.boundary,TODAY+timedelta(days=1))
+            for reset in ('50205','53815','0','86401'):
+                with self.assertRaises(ValueError):
+                    budget.check({**fields,'X-Quota-Remaining':'14912','X-Quota-Reset':reset},now)
+            with self.assertRaises(ValueError):
+                budget.check(fields,now+timedelta(minutes=2))
+            control=Budget()
+            control.check({**fields,'X-Quota-Reset':'50204'},now)
+            self.assertEqual(control.boundary,TODAY+timedelta(seconds=86399))
+            with self.assertRaises(ValueError):
+                Budget().check({**fields,'X-Quota-Remaining':'1500'},now)
 
     def test_single_request_no_body(self):
         for status in (200, 403, 429):
