@@ -16,7 +16,8 @@ class QuotaDiagnostic(unittest.TestCase):
             budget.check(fields)
         log.assert_called_once_with('Inconsistent quota', 'reset')
         self.assertIsNone(budget.remaining)
-        budget.check({**fields, 'X-Quota-Reset': '50205'})
+        with patch('builtins.print'):
+            budget.check({**fields, 'X-Quota-Reset': '50205'})
         self.assertEqual(budget.remaining, 14914)
 
     def test_single_request_no_body(self):
