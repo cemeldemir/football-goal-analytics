@@ -24,3 +24,6 @@ run_sql < tests/week.sql
 
 run_sql < supabase/migrations/*_cells.sql
 run_sql < tests/cells.sql
+
+run_sql < supabase/migrations/*_identity.sql
+run_sql < tests/identity.sql
