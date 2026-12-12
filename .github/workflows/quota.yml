@@ -1,0 +1,18 @@
+name: FGA-012 single catalogue diagnostic
+on:
+  push:
+    branches: [sprint1/quota-1212]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    if: github.repository_id == '1493226102' && github.actor_id == '65430877' && github.event.created && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 -I -B quota_once.py
+        env:
+          PITCH_API_KEY: ${{ secrets.PITCH_API_KEY }}
