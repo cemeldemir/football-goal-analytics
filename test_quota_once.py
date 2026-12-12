@@ -8,7 +8,7 @@ from cells import Budget
 class QuotaDiagnostic(unittest.TestCase):
     def test_reset_boundary(self):
         fields = {'Date': 'Sat, 12 Dec 2026 10:03:15 GMT',
-                  'X-Quota-Limit': '15000', 'X-Quota-Remaining': '14914',
+                  'X-Quota-Limit': '15000', 'X-Quota-Remaining': '14875',
                   'X-Quota-Reset': '53804'}
         budget = Budget()
         budget.calls = 1
@@ -18,13 +18,13 @@ class QuotaDiagnostic(unittest.TestCase):
         # Never count the previous diagnostic balance as a new decrement.
         with patch('builtins.print'), self.assertRaises(ValueError):
             budget.check(fields,now)
-        fields['X-Quota-Remaining']='14913'
+        fields['X-Quota-Remaining']='14874'
         with patch('builtins.print'):
             budget.check(fields,now)
             self.assertEqual(budget.boundary,TODAY+timedelta(days=1))
             for reset in ('50205','53815','0','86401'):
                 with self.assertRaises(ValueError):
-                    budget.check({**fields,'X-Quota-Remaining':'14912','X-Quota-Reset':reset},now)
+                    budget.check({**fields,'X-Quota-Remaining':'14873','X-Quota-Reset':reset},now)
             with self.assertRaises(ValueError):
                 budget.check(fields,now+timedelta(minutes=2))
             control=Budget()

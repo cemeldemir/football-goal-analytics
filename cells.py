@@ -49,7 +49,7 @@ class Budget:
     def __init__(self):
         self.calls=0
         self.remaining=None
-        self.ceiling=39
+        self.ceiling=17
         self.boundary=TODAY+timedelta(days=1)
         self.reported=None
         self.previous=None
@@ -80,7 +80,7 @@ class Budget:
                     'stable':self.reported is None or abs((reported-self.reported).total_seconds())<=2,
                     'clock':self.previous is None or now>=self.previous,
                     'window':max(clock,now)+timedelta(seconds=60)<min(self.boundary,reported),
-                    'monotonic':left<(14914 if self.remaining is None else self.remaining)}
+                    'monotonic':left<(14875 if self.remaining is None else self.remaining)}
         if not all(conditions.values()):
             print('Inconsistent quota',*[k for k,v in conditions.items() if not v])
             raise ValueError
@@ -177,17 +177,8 @@ def run(budget):
     leagues=[[l['id'],l['country_code'].upper(),l['name']] for l in resolved]
     if len(set(l[0] for l in leagues))!=20:
         raise ValueError
-    for i in range(8):
-        day=(TODAY+timedelta(days=i)).date().isoformat()
-        data=budget.get('date/'+day+'?status=upcoming')['data']
-        if data['date']!=day or not isinstance(data['matches'],list):
-            raise ValueError
-        doc=prepare(data['matches'],leagues,40+i,datetime.now(UTC))
-        if any(not valid_id((r.get('league') or {}).get('id')) for r in data['matches']):
-            raise ValueError
-        send(doc,201)
-        print('DAY',i,len(doc['games']),*doc['flags'],flush=True)
-    for c in [1,0,*range(2,30)]:
+    samples=[]
+    for c in range(30,40):
         i=c%20
         lid=leagues[i][0]
         year=2026-c//20
@@ -202,13 +193,24 @@ def run(budget):
         send(doc,201)
         print('CELL',c,len(doc['games']),*doc['flags'],flush=True)
 
+        if c in (30,35,39):
+            samples.extend(sorted(g[0] for g in doc['games'])[:2])
+    if len(set(samples))!=6:
+        raise ValueError
+    from discovery import metrics
+    totals=[0]*6
+    for mid in samples:
+        values=metrics(budget.get('matches/'+mid+'/stats')['data'],mid)
+        totals=[x+y for x,y in zip(totals,values)]
+        print('SAMPLE',*totals,flush=True)
+
 
 if __name__=='__main__':
     budget=Budget()
     try:
         if (os.environ['GITHUB_REPOSITORY'],os.environ['GITHUB_REF'],os.environ['GITHUB_EVENT_NAME'],
             os.environ['GITHUB_ACTOR'],os.environ['GITHUB_RUN_ATTEMPT']) != (
-            'cemeldemir/football-goal-analytics','refs/heads/sprint1/calendar-1212','push','cemeldemir','1'):
+            'cemeldemir/football-goal-analytics','refs/heads/sprint1/history-1212','push','cemeldemir','1'):
             raise ValueError
         if sys.argv[1:]==['--preflight']:
             send({},204)

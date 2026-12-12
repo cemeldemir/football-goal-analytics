@@ -17,9 +17,10 @@ await assert.rejects(test({},other))
 for(const k of ['iss','aud','repository','repository_id','ref','sha','event_name','workflow_ref','workflow_sha','actor_id','run_attempt','runner_environment'])
   await assert.rejects(test({[k]:'wrong'}))
 await assert.rejects(test({exp:now-5}))
-const doc={cell:0,flags:[0,0,0],observed:new Date().toISOString(),leagues:targets.map(([c,n],i)=>[String(i),c.split(' ')[0],n.split('|')[0]]),
- games:Array.from({length:191},(_,i)=>[String(i),0,'2026-12-'+(i<19?'11':'05')+'T00:00:00Z',['a','A'],['b','B'],0,1,'finished'])}
+const doc={cell:30,flags:[0,0,0],observed:new Date().toISOString(),leagues:targets.map(([c,n],i)=>[String(i),c.split(' ')[0],n.split('|')[0]]),
+ games:Array.from({length:191},(_,i)=>[String(i),10,'2026-12-'+(i<19?'11':'05')+'T00:00:00Z',['a','A'],['b','B'],0,1,'finished'])}
 validate(doc)
+for(const cell of [0,29,40,47]) assert.throws(()=>validate({...doc,cell}))
 for(const [i,v] of [[0,'1'],[1,20],[2,'2027-01-01T00:00:00Z'],[3,['a','<b>']],[5,null],[6,-1],[7,'live']]){
   const bad=structuredClone(doc);bad.games[0][i]=v;assert.throws(()=>validate(bad))
 }

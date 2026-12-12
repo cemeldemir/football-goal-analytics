@@ -2,7 +2,7 @@ import { targets } from './targets.js'
 export const issuer = 'https://token.actions.githubusercontent.com'
 export const endpoint = 'https://heehctawxzhagzsuysyn.supabase.co/functions/v1/fga-cells'
 export const repo = 'cemeldemir/football-goal-analytics'
-export const ref = 'refs/heads/sprint1/calendar-1212'
+export const ref = 'refs/heads/sprint1/history-1212'
 export const workflow = repo + '/.github/workflows/cells.yml@' + ref
 export function assert(ok) { if (!ok) throw Error('denied') }
 
@@ -29,7 +29,7 @@ const tuple = (v,n)=>Array.isArray(v) && v.length===n
 export function validate(doc) {
   assert(Object.keys(doc).sort().join(',')==='cell,flags,games,leagues,observed')
   const {observed,leagues,games,cell,flags}=doc
-  assert(Number.isInteger(cell)&&cell>=0&&(cell<30||cell>=40&&cell<48))
+  assert(Number.isInteger(cell)&&cell>=30&&cell<40)
   assert(tuple(flags,3)&&flags.every(x=>Number.isInteger(x)&&x>=0&&x<10000))
   assert(typeof observed==='string' && observed.endsWith('Z') && Math.abs(Date.now()-Date.parse(observed))<300000)
   assert(tuple(leagues,20) && Array.isArray(games) && games.length<=900)

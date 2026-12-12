@@ -10,16 +10,16 @@ class Cells(unittest.TestCase):
         self.addCleanup(printer.stop)
 
     headers={'Date':'Sat, 12 Dec 2026 10:00:00 GMT','X-Quota-Reset':'50400',
-             'X-Quota-Remaining':'14900','X-Quota-Limit':'15000'}
+             'X-Quota-Remaining':'14860','X-Quota-Limit':'15000'}
     def test_budget(self):
         b=Budget()
         b.check(self.headers,TODAY.replace(hour=10))
-        for k,v in [('Reset','80000'),('Remaining','14900'),('Remaining','1500'),('Limit','0')]:
+        for k,v in [('Reset','80000'),('Remaining','14860'),('Remaining','1500'),('Limit','0')]:
             with self.assertRaises(ValueError):
                 b.check({**self.headers,'X-Quota-'+k:v})
         with self.assertRaises(ValueError):
             b.check({})
-        b.calls=39
+        b.calls=17
         with self.assertRaises(ValueError):
             b.get('test')
 
