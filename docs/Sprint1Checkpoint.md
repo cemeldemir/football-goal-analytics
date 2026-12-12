@@ -61,3 +61,19 @@ earn eligibility through time-ordered tests and comparable Brier/calibration.
 Model fields remain unavailable until validated. No production or main
 merge before owner UAT approval. All football resources remain separate
 from NBA.
+
+### GitHub fallback validation (13:48–13:49 TSİ)
+[Run 48965113007](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48965113007)
+executed five passing quota tests and a bounded live probe. Actual Free
+account and 2026 fixtures verified: 70 upcoming today and 71 tomorrow in
+18 target leagues each. First odds page returned three matched, complete
+Yes/No, pre-kickoff quotes in one league. This proves market access only,
+not broad coverage; 63 worldwide pages on that date make a full unfiltered
+scan inefficient. On page 2 the reported daily balance rose from 91 to 94,
+outside the tested one-credit discrepancy; the guard stopped after five
+more calls (12 estimated total attempts across the three studies, not
+provider billing). No odds were persisted; no raw odds in repository.
+Do not retry this study. A targeted league/market strategy, accounting of
+actual status and conservative local budget, and sample validation with
+future pre-match data are next. The transient workflow was removed after
+completion. There is no recurring run.
