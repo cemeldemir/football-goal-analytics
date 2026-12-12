@@ -17,7 +17,7 @@ function game(){
   const total = active.reduce((s,l)=>s+l.days[day],0)
   const end = Math.max(0,Math.min(21,day-3))
   const arrow = (offset,label,icon)=>`<button class="arrow" aria-label="${label}" data-i="${day+offset}" ${day+offset<0||day+offset>27?'disabled':''}>${icon}</button>`
-  app.innerHTML = heading('Game Center','Finished matches · 14 Nov – 11 Dec 2026',
+  app.innerHTML = heading('Game Center','Finished matches · 14 Nov – 11 Dec 2026 · UTC',
     `<select aria-label="League"><option value="-1">All leagues (20)</option>${leagues.map((l,i)=>`<option value="${i}" ${selected===i?'selected':''}>${l.name}</option>`).join('')}</select>`)+
     `<section class="hero" aria-live="polite">${pitch}<div class="eyebrow">${date(day,{weekday:'long',day:'numeric',month:'long'})}</div>
     <strong>${total}</strong><b>finished ${total===1?'match':'matches'}</b>
@@ -26,12 +26,13 @@ function game(){
       const i=end+6-j
       return `<button data-i="${i}" aria-pressed="${i===day}" class="${i===day?'active':''}" aria-label="${date(i,{day:'numeric',month:'long'})}"><small>${date(i,{weekday:'short'})}</small>${date(i,{day:'numeric'})}</button>`
     }).join('')}${arrow(-1,'Next day','›')}</div>
-    <div class="layout"><section class="panel"><h2>Finished by league</h2>
+    <div class="layout"><section class="panel"><div id="results" aria-live="polite"></div><h2>Finished by league</h2>
     ${active.map(l=>`<div class="stat"><span class="flag">${l.flag}</span><div><b>${l.name}</b><small>${l.country}</small></div><strong>${l.days[day]}</strong></div>`).join('')||'<p>No finished matches recorded for this selection.</p>'}
-    <p>Aggregate counts only. Teams, scorelines and live fixtures are unavailable here.</p></section>
+    </section>
     <aside class="panel"><h2>Sample coverage</h2><p>All leagues · 40 league-seasons</p>
     ${meter('Final scores',80)}${meter('Expected goals',80)}
     <p>BTTS odds unavailable from PitchAPI.</p><button id="health">View data health →</button></aside></div>`
+  renderResults(snapshot,new Date(Date.UTC(2026,11,11-day)).toISOString().slice(0,10),selected,total)
   app.querySelector('select').onchange=e=>{selected=Number(e.target.value);game();app.querySelector('select').focus()}
   app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{
     day=Number(b.dataset.i)
