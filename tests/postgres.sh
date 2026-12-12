@@ -15,6 +15,6 @@ create role anon;
 create role authenticated;
 create role service_role bypassrls;
 SQL
-run_sql < supabase/migrations/20261212091700_football.sql
+run_sql < supabase/migrations/20261212062305_football.sql
 run_sql < tests/smoke.sql
 run_sql < tests/permissions.sql

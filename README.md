@@ -21,3 +21,11 @@ The manual research command `python3 -I -B discovery.py --cap 181` is restricted
 owner's first push run on research/fga-004 that changes the CLI or workflow.
 Review both files before any such push. Documentation edits do not initiate discovery.
 No local key, raw response files, artifacts, schedules or deployment are required.
+
+## FGA-007 and FGA-008 · Sprint 1
+
+[Architecture, dictionary, migration evidence and ingestion plan](docs/Architecture.md).
+Run `bash tests/postgres.sh` for an isolated Docker regression test. The
+football project already has this migration. Never replay it there.
+The [UAT work](https://github.com/cemeldemir/football-goal-analytics/pull/2)
+remains separate and has no database access.
