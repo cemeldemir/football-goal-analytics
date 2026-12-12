@@ -32,9 +32,9 @@ FGA-004 · Data understanding · **Review pending**. [Evidence](docs/Data%20Avai
 | FGA-009 · Identity and writer | Complete | Pinned GitHub identity, authenticated import, endpoint closed |
 | FGA-010 · Initial UTC week | Complete | 191 unique finished matches. One committed receipt |
 | FGA-011 · UAT-001.1 | Complete | Owner verified v3, including 19 on Dec 11 and 61 on Dec 6 |
-| FGA-012 · History | Blocked | First catalogue attempt did not establish quota |
+| FGA-012 · History | Blocked | HTTP 200, reset 3,599 seconds later than UTC midnight |
 | FGA-013 · Calendar | Partial | Private v4 controls published. Eight dates unverified |
 | FGA-014 · Statistics | Blocked | Six-detail probe awaits quota |
 | FGA-015 · BTTS sources | Discovery planned | Official docs reviewed. Rights, credential and coverage pending |
 
-Next gate is approval for one diagnostic-only catalogue check. See [Sprint 1](docs/Sprint1.md).
+Next gate is provider clarification of reset semantics. See [Sprint 1](docs/Sprint1.md).

@@ -219,3 +219,36 @@ observations. No bulk detail import.
 ### FGA-015 · Odds
 
 [Source and matching study](Odds.md). No keys created or odds requests made.
+
+## FGA-012 and FGA-013 · Single diagnostic follow-up
+
+[Diagnostic 48961000251](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48961000251)
+at 76e6aa798a812983cbf6487365a50894c12dd718 made one GET /v1/leagues.
+HTTP 200, no exception. No body read, retry, OIDC write token or DB endpoint.
+The temporary workflow was retired. Two of 41 first-pass attempts are
+accounted for including the earlier attempt. The remaining 39 are on hold.
+
+| Observation | Value |
+|---|---|
+| Server Date | 2026-12-12 10:03:15 UTC |
+| Daily limit / remaining | 15,000 / 14,914 |
+| Implied usage in provider window | 86 |
+| Reset countdown | 53,804 seconds |
+| Seconds to UTC midnight | 50,205 |
+| Implied reset | 2026-12-13 00:59:59 UTC |
+
+[Docs](https://pitchapi.dev/docs) identify the three quota headers.
+[OpenAPI](https://pitchapi.dev/openapi.json) defines remaining against the
+current UTC day and reset in seconds. The 3,599-second discrepancy exceeds
+the 90-second tolerance. Local replay isolates the reset check. The original
+run's cause remains unconfirmed. No evidence of a live 403 or 429.
+The balance exceeds reserve but the window cannot be verified. Keep the
+guard unchanged. Obtain provider clarification or a corrected documented
+reset before approving another check. Do not infer a fixed timezone offset.
+A fresh catalogue plus all 40 cells cannot fit the 39 remaining attempts.
+Plan a smaller batch and defer outstanding cells to a separately authorized
+pass. No history, calendar or detail calls followed. No database or Site
+changes. FGA-015 still awaits rights review and a football-only key.
+
+Local regression tests cover the observed mismatch, a valid midnight control,
+single-request behavior, response body isolation and redacted transport errors.
