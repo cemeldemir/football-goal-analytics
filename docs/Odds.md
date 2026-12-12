@@ -60,3 +60,51 @@ cutoff, update no later than observation and within the reviewed freshness
 window. Exclude missing timestamps. Preserve successive observations, deduplicate
 retries by provider/event/book/market/run and flag changed payloads. Never
 backdate a later fetch. Publish aggregate evidence only.
+
+## Free probe
+
+[Run 48962041086](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48962041086)
+used code 2f781ec2647cab7d44f60ed4d5ecfdf3b6d866a0 and a read-only,
+owner-triggered workflow. Four HTTP 200 responses with nine-second gaps.
+Status confirmed active Free, 100/day and 100 remaining. The pilot
+reserved 25 and capped attempts at 25. The last validated daily balance
+was 97 after the catalogue. No retry. Workflow retired.
+
+The full-time Both Teams Score market resolved to 8. All 20 exact
+country and competition mappings listed 2026 and flagged odds metadata.
+
+| Country | Competition and API-Football ID |
+|---|---|
+| England | Premier League 39, Championship 40 |
+| Germany | Bundesliga 78, 2. Bundesliga 79 |
+| Spain | La Liga 140, Segunda División 141 |
+| France | Ligue 1 61, Ligue 2 62 |
+| Italy | Serie A 135, Serie B 136 |
+| Netherlands | Eredivisie 88 |
+| Belgium | Pro League 144 |
+| Portugal | Primeira Liga 94 |
+| Turkey | Süper Lig 203 |
+| Denmark | Superliga 119 |
+| Norway | Eliteserien 103 |
+| Austria | Bundesliga 218 |
+| Switzerland | Super League 207 |
+| Poland | Ekstraklasa 106 |
+| Czech Republic | First League 345 |
+
+The Dec 12 fixtures response failed the daily header check before analysis.
+The guard requires a limit of 100 and numeric remaining between 25 and
+the prior balance exclusive at the upper bound. The failing component was
+not logged. No explicit plan denial or quota exhaustion established.
+No verified fixture denominator, explicit 2026 endpoint entitlement,
+Dec 13 query, odds pages, paired books or pregame timestamp measurements.
+The 142 PitchAPI fixtures for these two dates are a separate snapshot.
+Do not interpret missing evidence as zero coverage.
+
+Next check provider guidance on endpoint-specific quota reporting and
+prepare narrowly classified header diagnostics before a new authorized
+probe. Keep plan, HTTP and error-envelope stops, reserve and same-book
+pairing. No account details, odds rows, artifacts or DB writes retained.
+
+Post-run tests cover split bookmakers, missing or nondecreasing balances,
+reserve, 403/429 and HTTP 200 plan errors. Future failures report only the
+failed check names. No further provider call was made.

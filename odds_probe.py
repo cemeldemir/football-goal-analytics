@@ -60,7 +60,12 @@ def get(path, **args):
         print('AF active Free 100 remaining',left)
         require((limit,balance) in [(None,None),('100',str(left))],'status quota')
     else:
-        require(limit=='100' and balance and balance.isdigit() and 25<=int(balance)<left,'daily quota')
+        checks={'limit':limit=='100','balance-format':bool(balance and balance.isascii() and balance.isdigit())}
+        if checks['balance-format']:
+            checks.update(reserve=int(balance)>=25,decrease=int(balance)<left)
+        if not all(checks.values()):
+            print('AF daily check failed',*[k for k,v in checks.items() if not v])
+            raise ValueError('daily quota')
         left=int(balance)
     if (minute,available)!=(None,None):
         require(int(minute)>=8 and 0<int(available)<=int(minute),'minute quota')

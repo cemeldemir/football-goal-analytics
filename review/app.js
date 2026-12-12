@@ -49,10 +49,10 @@ function game(){
     app.innerHTML=head+`<section class="hero" aria-live="polite">${pitch}
       <div class="eyebrow">${date(-1-offset,{weekday:'long',day:'numeric',month:'long'})} · UTC</div>
       <h2>${feed?rows.length+' upcoming':'Schedule unverified'}</h2>
-      <p>${feed?'Snapshot · '+feed.observed:'No provider snapshot for this date.'}</p></section>
+      <p>${feed?'PitchAPI snapshot · '+feed.observed:'No provider snapshot for this date.'}</p></section>
       <div class="datebar future">${Array.from({length:8},(_,n)=>`<button data-future="${n}" aria-pressed="${offset===n}" class="${offset===n?'active':''}" aria-label="${n+12} December"><small>${date(-1-n,{weekday:'short'})}</small>${n+12}</button>`).join('')}</div>
       <div class="layout"><section class="panel" id="upcoming"><h2>Fixtures</h2>
-      <p>${!feed?'The quota check stopped before fixtures could be requested. The number of matches is unknown.':rows.length?'Home on the left · Away on the right':'No upcoming fixtures returned for this selection.'}</p></section>
+      <p>${!feed?'No verified receipt for this date. The number of matches is unknown.':rows.length?'Home on the left · Away on the right':'No upcoming fixtures returned for this selection.'}</p></section>
       <aside class="panel"><h2>Kickoff times</h2><p>Choose a UTC date. Kickoffs use Türkiye time (TSİ, UTC+3). Late matches can start the next day in Türkiye.</p>
       <p>BTTS odds have not been verified.</p><button id="health">View data health →</button></aside></div>`
     renderSchedule(rows)
@@ -120,7 +120,7 @@ function health(){
   app.innerHTML=heading('Data Health','PitchAPI · Football DB snapshot · '+asOf)+
     `<section class="panel health"><h2>5–11 December · UTC</h2>
     <b>${snapshot.length} finished</b> · ${snapshot.filter(r=>r[4]&&r[5]).length} KG VAR · ${snapshot.filter(r=>!r[4]||!r[5]).length} KG YOK
-    <p>Upcoming coverage unverified. Final scores only. The earlier discovery sample below measures field availability separately. No xG was imported.</p></section>`+
+    <p>Results snapshot only. ${Object.keys(scheduleDays).length===8 ? Object.values(scheduleDays).reduce((n,f)=>n+f.rows.length,0)+' upcoming fixtures · 12–19 Dec UTC · separate snapshot, no scores.' : 'Upcoming coverage unverified.'} The earlier discovery sample below measures field availability separately. No xG was imported.</p></section>`+
     `<div class="layout"><section class="panel"><h2>Discovery · 80 sampled matches</h2>
     ${['Final score','Expected goals (xG)','Shots','Shots on target'].map(s=>meter(s,80)).join('')}${meter('Direct xGA key',0)}
     <p>Opposing xG is a candidate for derived xGA. Historical pregame timestamps remain unverified. BTTS prices are outside the provider contract.</p></section>

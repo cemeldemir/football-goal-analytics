@@ -8,6 +8,7 @@ def run():
     root=Path(sys.argv[1]).resolve()
     rows=json.loads((root/'results.js').read_text().split('const snapshot = ')[1].splitlines()[0])
     leagues=json.loads((root/'counts.js').read_text().partition('=')[2].strip().rstrip(';'))
+    calendar=json.loads((root/'app.js').read_text().split('const scheduleDays = ')[1].splitlines()[0])
     assert len(rows)==191 and len(leagues)==20
     with sync_playwright() as pl:
         browser=pl.chromium.launch(executable_path='/usr/bin/chromium')
@@ -55,9 +56,28 @@ def run():
             page.get_by_role('button',name='Upcoming',exact=True).press('Enter')
             for d in range(12,20):
                 page.get_by_label(f'{d} December').click()
-                assert 'Schedule unverified' in page.inner_text('main')
-                assert page.locator('.fixture').count()==0
-                fit()
+                feed=calendar.get(f'2026-12-{d}')
+                if feed:
+                    from datetime import datetime
+                    from zoneinfo import ZoneInfo
+                    assert feed['observed'] in page.inner_text('main')
+                    for league in range(-1,20):
+                        page.locator('select').select_option(str(league))
+                        expected=[]
+                        for stamp,i,h,a in feed['rows']:
+                            if league not in (-1,i):
+                                continue
+                            local=datetime.fromisoformat(stamp.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Istanbul'))
+                            expected.append([leagues[i]['name']+' · '+local.strftime('%-d %b, %H:%M TSİ'),h,'vs',a])
+                        assert page.locator('.fixture').evaluate_all('nodes=>nodes.map(n=>[...n.querySelectorAll("small,span")].map(s=>s.textContent))')==expected
+                        assert not page.locator('.fixture strong,.fixture .tag').count()
+                        assert page.locator('.hero h2').inner_text()==f'{len(expected)} upcoming'
+                        fit()
+                    page.locator('select').select_option('-1')
+                else:
+                    assert 'Schedule unverified' in page.inner_text('main')
+                    assert page.locator('.fixture').count()==0
+                    fit()
             assert page.evaluate("timeInTurkey('2026-12-12T21:30:00Z')").startswith('13 Dec, 00:30')
             page.locator('select').select_option('1')
             page.get_by_role('button',name='Results',exact=True).click()

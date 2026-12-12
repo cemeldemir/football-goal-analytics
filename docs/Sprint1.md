@@ -252,3 +252,63 @@ changes. FGA-015 still awaits rights review and a football-only key.
 
 Local regression tests cover the observed mismatch, a valid midnight control,
 single-request behavior, response body isolation and redacted transport errors.
+
+## Verified calendar and history
+
+This 12 December checkpoint supersedes the earlier holds. [Run 48962208074](https://github.com/cemeldemir/football-goal-analytics/actions/runs/48962208074)
+succeeded at 3e4f7eb976865b835ab1b9fec37fcd4b244e25e6. No migration replay.
+The signed writer accepted only the new ref, SHA and scoped cells. Deny-only
+v4 restored after completion. Anonymous and invalid bearer returned 401.
+
+Two prior attempts plus one catalogue, eight dates and 30 historical
+requests consumed all 41 attempts. The new catalogue reported 14,913
+remaining of 15,000. Last reported balance 14,875. No credits assumed.
+Check every response against server time within 30 seconds, strictly
+decreasing balance and the earlier of UTC midnight and reported reset.
+Only the documented boundary or the observed +3,599 seconds within two
+seconds is accepted, with no drift beyond two seconds from the first reset.
+Stop one minute early, reserve 1,500, never cross into a new day or retry.
+This policy does not establish a new provider reset time.
+
+### FGA-013 · Calendar snapshot
+
+| UTC day in December 2026 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Upcoming | 72 | 70 | 11 | 0 | 1 | 1 | 11 | 60 |
+
+Eight receipts between 10:16:28 and 10:16:55 UTC on December 12.
+226 unique future-at-observation fixtures in 19 of 20 leagues. Denmark
+returned none in scope. No final fixture conflicts, no score or BTTS fields.
+This snapshot does not track subsequent changes or matches going live.
+
+Owner-only v5 source 86f4de29ee230c35821690b8457c7cd304b65d4d retained
+the original 191 scores. Only a private build overlays scheduleDays with
+receipt times and kickoff, league index and team names from the DB.
+No expanded history or credentials sent to the Site. Publication succeeded
+with one owner and no other audience. Anonymous root and all assets returned
+401 before and after, source 401 after. Signed-in v5 review pending.
+Local Playwright at 390 and 1440 px passed 147 result and 168 calendar
+selections per width, exact team order and TSİ date/time, midnight rollover,
+empty day, no upcoming score badges and overflow checks.
+
+### FGA-012 · History reconciliation
+
+| Scope | Receipts | New | Already matched | Excluded |
+|---|---:|---:|---:|---:|
+| Current incl Norway 2026 | 20 | 2,556 | 191 | 0 |
+| Previous | 10 | 3,773 | 0 | 7 |
+
+Championship pilot matched all 24 existing fixtures among 241 validated
+rows before expansion. Seven prior-season rows were excluded by status/time
+or identity validation (Championship five, Ligue 2 two). Individual reasons
+were not retained. Zero corrections, unknown-team flags or missing-score flags.
+Read-only reconciliation found 6,520 unique finals across 20 competitions
+from 2025-08-01 to 2026-12-11 UTC, zero invalid finals or BTTS mismatches
+and 372 teams across the project. No remote receipt replay. Local tests
+cover replay rejection. No coverage claim beyond these receipts.
+
+Deferred previous seasons for Netherlands, Belgium, Portugal, Turkey,
+Denmark, Norway (2025), Austria, Switzerland, Poland and Czechia.
+A new bounded run would need fresh scope, budget and identity pin.
+FGA-014 made zero calls. FGA-015 stopped independently at the
+[Free probe](Odds.md#free-probe). No recurring jobs.

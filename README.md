@@ -38,6 +38,7 @@ endpoint is closed. No schedules or live read API. The owner-only UAT
 uses a private snapshot. The public review directory deliberately has
 no match records. Never save the private build to this repository.
 
-The private v4 Upcoming view marks unverified dates explicitly. The
-historical intake stopped at the quota check. See [Sprint 1](docs/Sprint1.md#december-12-checkpoint)
-for test evidence and [BTTS source evaluation](docs/Odds.md) for the proposed coverage study.
+Private UAT v5 includes the 12–19 December UTC calendar snapshot and
+the original 191 scores. The wider history stays in the private database.
+See [Sprint 1](docs/Sprint1.md#verified-calendar-and-history) and
+[BTTS feasibility](docs/Odds.md#free-probe).
