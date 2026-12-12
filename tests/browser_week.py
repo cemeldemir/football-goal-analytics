@@ -58,13 +58,21 @@ def run():
                 page.get_by_label(f'{d} December').click()
                 feed=calendar.get(f'2026-12-{d}')
                 if feed:
+                    assert sum(row[4] for row in feed['rows'])==feed['inserted']
+                    if feed['rows']:
+                        page.locator('summary').first.press('Enter')
+                        assert page.locator('details[open] .formline').count()==4
+                        for index,(n,gf,ga,kg) in enumerate(feed['rows'][0][5]):
+                            value=page.locator('details[open] .formline').nth(index).inner_text()
+                            assert (f'{kg}/{n}' in value and f'{gf} for / {ga} against' in value) if n else 'No recorded' in value
+                        fit()
                     from datetime import datetime
                     from zoneinfo import ZoneInfo
                     assert feed['observed'] in page.inner_text('main')
                     for league in range(-1,20):
                         page.locator('select').select_option(str(league))
                         expected=[]
-                        for stamp,i,h,a in feed['rows']:
+                        for stamp,i,h,a,raw,form in feed['rows']:
                             if league not in (-1,i):
                                 continue
                             local=datetime.fromisoformat(stamp.replace('Z','+00:00')).astimezone(ZoneInfo('Europe/Istanbul'))

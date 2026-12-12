@@ -30,3 +30,6 @@ run_sql < tests/identity.sql
 
 run_sql < supabase/migrations/*_gate.sql
 run_sql < tests/identity.sql
+
+run_sql < supabase/migrations/*_sample.sql
+run_sql < tests/sample.sql
