@@ -21,3 +21,6 @@ run_sql < tests/permissions.sql
 
 run_sql < supabase/migrations/*_week.sql
 run_sql < tests/week.sql
+
+run_sql < supabase/migrations/*_cells.sql
+run_sql < tests/cells.sql
